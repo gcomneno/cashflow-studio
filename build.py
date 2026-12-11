@@ -14,7 +14,7 @@ html = (root / "CashFlow.template.html").read_text()
 html = html.replace("__CASHFLOW_CORE__", core)
 html = html.replace("__MULTI_ACCOUNT_CORE__", multi)
 
-target = root / "CashFlow-0.2.html"
+target = root / "CashFlow-0.3.html"
 generated = html.encode("utf-8")
 
 if "--check" in sys.argv:

@@ -99,11 +99,34 @@ test("Data inesistente rifiutata", () => {
     assert.throws(() => forecast({...base, start: "2026-02-30"}));
 });
 
-test("Movimenti fuori periodo rifiutati", () => {
+test("Movimenti fuori periodo conservati ma esclusi", () => {
+    const data = {
+        ...base,
+        events: [
+            {date:"2026-11-30",label:"Precedente",amount:-5000},
+            {date:"2026-12-02",label:"Corrente",amount:-1000},
+            {date:"2026-12-04",label:"Futuro",amount:2000}
+        ]
+    };
+
+    const before = JSON.stringify(data);
+
+    assert.equal(forecast(data).final, 8700);
+    assert.deepEqual(importJSON(exportJSON(data)), data);
+
+    assert.equal(
+        forecast({...data,end:"2026-12-04"}).final,
+        10600
+    );
+
+    assert.equal(JSON.stringify(data), before);
+});
+
+test("Movimenti fuori periodo comunque validati", () => {
     assert.throws(() => forecast({
         ...base,
         events: [
-            {date: "2027-01-01", label: "Spesa", amount: -100}
+            {date:"2027-01-01",label:"",amount:-100}
         ]
     }));
 });

@@ -42,14 +42,389 @@ footer{text-align:center;color:#64748b;padding:25px;font-size:14px}
 #storagePanel button{font-size:15px;padding:10px}
 .movementActions{white-space:nowrap}
 .movementActions button{font-size:14px;padding:8px;margin:2px}
+
+/* GIADAWARE_VISUAL_PASS */
+:root {
+    --gw-primary: #164e48;
+    --gw-accent: #d3b77b;
+    --gw-text: #253b40;
+    --gw-muted: #607477;
+    --gw-paper: #faf9f5;
+    --gw-border: #dce5df;
+}
+
+body {
+    background: #edf2ee;
+    color: var(--gw-text);
+    font-size: 17px;
+}
+
+main {
+    padding: 24px;
+}
+
+header {
+    background: linear-gradient(125deg,#123b37,#20645a);
+    border-radius: 14px;
+    border-bottom: 4px solid var(--gw-accent);
+    padding: 30px;
+    box-shadow: 0 6px 20px #123b3718;
+}
+
+.gw-brand {
+    color: #e4ce9f;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+}
+
+header h1 {
+    font-size: clamp(28px,5vw,36px);
+    letter-spacing: -1px;
+    font-weight: 750;
+}
+
+header p {
+    color: #e5eeea;
+    margin: 10px 0 18px;
+}
+
+header small {
+    display: inline-block;
+    border: 1px solid #ffffff40;
+    border-radius: 5px;
+    padding: 5px 10px;
+    color: #ffffff;
+}
+
+.gw-slogan {
+    margin-top: 20px;
+    font-size: 13px;
+    font-style: italic;
+    color: #e4ce9f;
+}
+
+section {
+    background: var(--gw-paper);
+    border: 1px solid var(--gw-border);
+    border-radius: 12px;
+    padding: 24px;
+    box-shadow: 0 3px 12px #163c3410;
+}
+
+h2 {
+    color: var(--gw-primary);
+    font-size: 22px;
+    letter-spacing: -.4px;
+    border-bottom: 1px solid var(--gw-border);
+    padding-bottom: 12px;
+}
+
+label {
+    color: var(--gw-text);
+    font-size: 15px;
+}
+
+input, select {
+    border-color: #bdccc3;
+    background: #fff;
+    color: var(--gw-text);
+}
+
+input:focus, select:focus, button:focus-visible {
+    outline: 2px solid #39877b;
+    outline-offset: 3px;
+}
+
+button {
+    background: var(--gw-primary);
+    font-size: 15px;
+    border-radius: 7px;
+    transition: background-color .15s;
+}
+
+button.secondary {
+    background: #e5ece6;
+    color: var(--gw-primary);
+}
+
+button.danger {
+    background: #a32929;
+}
+
+.metric {
+    background: #f0f5f0;
+    border: 1px solid var(--gw-border);
+    border-top: 3px solid #608f80;
+    border-radius: 9px;
+    font-size: 14px;
+}
+
+.metric strong {
+    font-size: 29px;
+    letter-spacing: -1px;
+    font-variant-numeric: tabular-nums;
+}
+
+.good { color: #16704c; }
+.bad { color: #b42318; }
+
+.notice {
+    border-left: 3px solid #608f80;
+    background: #edf3ee;
+}
+
+.notice.bad {
+    border-color: #b42318;
+    background: #fff1ef;
+}
+
+th {
+    background: #e9f0e9;
+    color: var(--gw-primary);
+    font-size: 14px;
+}
+
+td, th {
+    border-bottom-color: var(--gw-border);
+}
+
+td {
+    font-variant-numeric: tabular-nums;
+}
+
+tbody tr:nth-child(even) {
+    background: #f1f5f0;
+}
+
+#chart {
+    background: #ffffff;
+    border: 1px solid var(--gw-border);
+    border-radius: 10px;
+}
+
+summary {
+    color: var(--gw-primary);
+    font-weight: 600;
+    cursor: pointer;
+    padding: 12px 0;
+}
+
+footer {
+    color: var(--gw-muted);
+    font-size: 13px;
+    letter-spacing: .3px;
+}
+
+@media (max-width: 600px) {
+    main { padding: 12px; }
+    header, section { padding: 18px; }
+    .metric strong { font-size: 25px; }
+}
+
+
+/* GIADAWARE_CALENDAR_REFINEMENT */
+.calendarWeekday {
+    width: 40%;
+    text-align: left;
+}
+
+.calendarDate {
+    width: 25%;
+    text-align: center;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+#calendar td.right {
+    text-align: right;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+#calendar tr.calendarWeekend {
+    background: #e8eee8;
+}
+
+#calendar tr.calendarToday {
+    background: #dcebe0;
+    font-weight: 700;
+}
+
+#calendar tr.calendarToday td {
+    border-top: 1px solid #b69a59;
+    border-bottom: 1px solid #b69a59;
+}
+
+#calendar tr.calendarToday td:first-child {
+    box-shadow: inset 4px 0 #b69a59;
+    padding-left: 14px;
+}
+
+.todayBadge {
+    display: inline-block;
+    margin-left: 8px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: #164e48;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .5px;
+    vertical-align: middle;
+}
+
+@media (max-width: 600px) {
+    .todayBadge {
+        display: block;
+        width: fit-content;
+        margin: 4px 0 0;
+    }
+}
+
+.clipboardHint {
+    align-self: center;
+    color: var(--gw-muted,#607477);
+    font-size: 13px;
+}
+
+kbd {
+    font: inherit;
+    font-weight: 600;
+    background: #edf2ee;
+    border: 1px solid #bdccc3;
+    border-radius: 4px;
+    padding: 2px 6px;
+}
+
+/* GIADAWARE_OPENING_BALANCE */
+#events tr.openingBalance {
+    background: #e0ebe3;
+    font-weight: 700;
+}
+
+#events tr.openingBalance td {
+    border-bottom: 2px solid #608f80;
+    padding-top: 15px;
+    padding-bottom: 15px;
+}
+
+#events tr.openingBalance td:first-child {
+    box-shadow: inset 4px 0 #b69a59;
+    padding-left: 14px;
+}
+
+#events td.right {
+    text-align: right;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+#availabilityStatus {
+    align-self: center;
+    font-size: 13px;
+}
+
+.availabilityPending {
+    color: #86651e;
+    font-weight: 600;
+}
+
+/* GIADAWARE_DAILY_DETAILS */
+#dailyDetails {
+    margin-top: 16px;
+    padding: 18px;
+    border: 1px solid var(--gw-border);
+    border-left: 4px solid var(--gw-accent);
+    border-radius: 9px;
+    background: #f0f5f0;
+}
+
+#dailyDetails h3 {
+    margin: 0 0 14px;
+    color: var(--gw-primary);
+    font-size: 17px;
+}
+
+.detailRow {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 16px;
+    padding: 9px 0;
+    font-size: 15px;
+}
+
+.detailRow strong {
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+.detailTotal {
+    border-top: 1px solid var(--gw-border);
+    margin-top: 8px;
+    padding-top: 14px;
+    font-weight: 700;
+}
+
+.detailTotal strong {
+    font-size: 22px;
+}
+
+#movementPeriodStatus {
+    color: var(--gw-muted,#607477);
+    font-size: 13px;
+    margin: 12px 0 0;
+}
+
+/* GIADAWARE_SMART_IMPORT */
+#smartImportDialog {
+    width: min(850px, 94vw);
+    max-height: 90vh;
+    overflow: auto;
+    border: 1px solid var(--gw-border);
+    border-top: 4px solid var(--gw-accent);
+    border-radius: 12px;
+    background: var(--gw-paper);
+    color: var(--gw-text);
+    padding: 24px;
+    box-shadow: 0 16px 60px #123b3740;
+}
+
+#smartImportDialog::backdrop {
+    background: #123b3770;
+}
+
+#smartImportDialog h3 {
+    color: var(--gw-primary);
+    font-size: 17px;
+}
+
+#smartImportDialog .scroll {
+    max-height: 36vh;
+    overflow: auto;
+}
+
+#smartImportDialog th {
+    position: sticky;
+    top: 0;
+}
+
+#smartImportDialog small {
+    color: var(--gw-muted);
+}
 </style>
 </head>
 <body>
 <main>
 <header>
+<div class="gw-brand">GiadaWare</div>
 <h1>CashFlow Studio</h1>
 <p>Quanto potrò spendere senza rimanere senza soldi?</p>
-<small>GiadaWare · Papa's Edition 0.2</small>
+<small>GiadaWare · KISS Edition 0.3</small>
+<div class="gw-slogan">Non limitarti a sapere dove sono finiti i tuoi soldi. Scopri fin dove possono portarti.</div>
 </header>
 
 <section>
@@ -72,8 +447,12 @@ footer{text-align:center;color:#64748b;padding:25px;font-size:14px}
 <input id="start" type="date"></label>
 <label>Fino a quando
 <input id="end" type="date"></label>
-<label>Budget giornaliero (€)
+<label>Budget giornaliero scelto (€)
 <input id="daily" inputmode="decimal" value="0,00"></label>
+</div>
+<div class="actions">
+<button id="applyAvailability" type="button">Aggiorna disponibilità</button>
+<small id="availabilityStatus" role="status"></small>
 </div>
 </section>
 
@@ -102,6 +481,7 @@ Annulla modifica</button>
 <th class="right">Importo</th><th></th></tr></thead>
 <tbody id="events"></tbody>
 </table>
+<p id="movementPeriodStatus" role="status"></p>
 </div>
 </section>
 
@@ -116,7 +496,7 @@ Mostra tutti i conti</button>
 <div class="metric">Disponibilità finale<strong id="final">—</strong></div>
 <div class="metric">Disponibilità minima<strong id="minimum">—</strong>
 <small id="minimumDate"></small></div>
-<div class="metric">Quanto posso spendere al giorno?
+<div class="metric">Budget massimo sostenibile
 <strong id="sustainable">—</strong></div>
 <div class="metric">Soldi aggiuntivi necessari
 <strong id="required">—</strong></div>
@@ -124,6 +504,7 @@ Mostra tutti i conti</button>
 <p id="message" class="notice" role="status"></p>
 <svg id="chart" viewBox="0 0 640 220" role="img"
 aria-label="Andamento della disponibilità giornaliera"></svg>
+<div id="dailyDetails" hidden aria-live="polite"></div>
 <label for="budgetSlider">Prova a cambiare la spesa quotidiana</label>
 <input id="budgetSlider" type="range" min="0" max="100" step="0.01" value="0">
 <small>Muovi il cursore oppure trascina verticalmente un punto del grafico.</small>
@@ -134,7 +515,11 @@ aria-label="Andamento della disponibilità giornaliera"></svg>
 <summary>Disponibilità giorno per giorno</summary>
 <div class="scroll">
 <table>
-<thead><tr><th>Data</th><th class="right">Disponibilità</th></tr></thead>
+<thead><tr>
+<th class="calendarWeekday">Giorno</th>
+<th class="calendarDate">Data</th>
+<th class="right">Disponibilità</th>
+</tr></thead>
 <tbody id="calendar"></tbody>
 </table>
 </div>
@@ -151,6 +536,7 @@ I dati conservati non cambiano finché non premi Salva.</p>
 <button id="download" class="secondary">Esporta JSON (tutti)</button>
 <button id="downloadCSV" class="secondary">Esporta CSV (conto attivo)</button>
 <button id="upload" class="secondary">Importa dati</button>
+<small class="clipboardHint">oppure incolla con <kbd>Ctrl+V</kbd></small>
 <input id="file" type="file" accept=".json,.csv,application/json,text/csv,application/csv,text/plain,application/vnd.ms-excel" hidden>
 </div>
 <p id="storageStatus" class="notice" role="status"></p>
@@ -163,6 +549,58 @@ GiadaWare — CashFlow Studio<br>
 Born from real life. Built for real life.
 </footer>
 </main>
+
+
+<dialog id="smartImportDialog">
+    <h2>Importazione intelligente</h2>
+    <p id="smartImportSource"></p>
+
+    <div class="grid">
+        <label>Data
+            <select id="smartDateColumn"></select>
+        </label>
+        <label>Descrizione
+            <select id="smartLabelColumn"></select>
+        </label>
+        <label>Importo
+            <select id="smartAmountColumn"></select>
+        </label>
+        <label>Stato / Note (facoltativo)
+            <select id="smartStateColumn"></select>
+        </label>
+    </div>
+
+    <h3>Anteprima dei movimenti</h3>
+
+    <div class="scroll">
+        <table>
+            <thead>
+                <tr>
+                    <th>Data</th>
+                    <th>Descrizione</th>
+                    <th class="right">Importo</th>
+                </tr>
+            </thead>
+            <tbody id="smartImportPreview"></tbody>
+        </table>
+    </div>
+
+    <p id="smartImportSummary" role="status"></p>
+
+    <small>
+        I movimenti saranno aggiunti al conto selezionato.
+        Eventuali duplicati non saranno eliminati automaticamente.
+    </small>
+
+    <div class="actions">
+        <button id="smartImportConfirm" type="button" disabled>
+            Conferma importazione
+        </button>
+        <button id="smartImportCancel" type="button" class="secondary">
+            Annulla
+        </button>
+    </div>
+</dialog>
 
 <script>
 "use strict";
@@ -242,6 +680,7 @@ function captureAccounts() {
 }
 
 function syncAccounts() {
+    requireAppliedAvailability();
     accounts = captureAccounts();
 }
 
@@ -320,6 +759,7 @@ $("toggleTotal").onclick = () => accountAction(()=>{
 });
 
 function readWorkspace() {
+    requireAppliedAvailability();
     return {
         version:2,
         accounts:captureAccounts()
@@ -348,10 +788,83 @@ function loadWorkspace(data) {
 }
 let lastResult = null;
 let drag = null;
+let selectedDay = null;
+let chartPress = null;
+
+function renderDailyDetails(){
+    const panel = $("dailyDetails");
+    panel.replaceChildren();
+    panel.hidden = true;
+
+    if(!selectedDay || !lastResult) return;
+
+    const day = lastResult.days.find(d => d.date === selectedDay);
+    if(!day) return;
+
+    const title = document.createElement("h3");
+    title.textContent = new Intl.DateTimeFormat("it-IT",{
+        weekday:"long",
+        day:"numeric",
+        month:"long",
+        year:"numeric",
+        timeZone:"UTC"
+    }).format(new Date(day.date))
+        .replace(/^./, c => c.toUpperCase());
+
+    panel.append(title);
+
+    const data = totalView
+        ? captureAccounts().map(a => a.data)
+        : [readData()];
+
+    const movements = data.flatMap(a =>
+        a.events.filter(e => e.date === selectedDay)
+    );
+
+    const daily = data.reduce((sum,a) => sum + a.daily,0);
+    const net = movements.reduce((sum,e) => sum + e.amount,0);
+
+    function detailRow(label, amount, css=""){
+        const row = document.createElement("div");
+        row.className = "detailRow " + css;
+
+        const name = document.createElement("span");
+        name.textContent = label;
+
+        const value = document.createElement("strong");
+        value.textContent = money(amount);
+        value.className = amount < 0 ? "bad" : "good";
+
+        row.append(name,value);
+        panel.append(row);
+    }
+
+    detailRow(
+        "Disponibilità precedente",
+        day.balance - net + daily
+    );
+
+    for(const movement of movements)
+        detailRow(movement.label,movement.amount);
+
+    detailRow("Budget giornaliero",-daily);
+
+    detailRow(
+        "Disponibilità a fine giornata",
+        day.balance,
+        "detailTotal"
+    );
+
+    panel.hidden = false;
+}
 
 function setBudget(cents) {
     if(!Number.isSafeInteger(cents)) return;
-    $("daily").value = euroInput(Math.max(0,cents));
+    if(availabilityPending()) return;
+
+    appliedAvailability.daily = Math.max(0,cents);
+    $("daily").value = euroInput(appliedAvailability.daily);
+    refreshAvailabilityStatus();
     calculate();
 }
 
@@ -359,7 +872,36 @@ $("budgetSlider").oninput = () =>
     setBudget(parseMoney($("budgetSlider").value));
 
 $("chart").onpointerdown = e => {
-    if(totalView || !lastResult || e.button !== 0) return;
+    chartPress = null;
+
+    if(lastResult && e.button === 0){
+        const rect = $("chart").getBoundingClientRect();
+        const point = $("chart").createSVGPoint();
+
+        point.x = e.clientX;
+        point.y = e.clientY;
+
+        const local = point.matrixTransform(
+            $("chart").getScreenCTM().inverse()
+        );
+
+        const days = lastResult.days;
+        const index = Math.max(0,Math.min(
+            days.length-1,
+            Math.round((local.x-45)/570*(days.length-1))
+        ));
+
+        chartPress = {
+            pointer:e.pointerId,
+            x:e.clientX,
+            y:e.clientY,
+            date:days[index].date,
+            moved:false
+        };
+
+        $("chart").setPointerCapture(e.pointerId);
+    }
+    if(totalView || availabilityPending() || !lastResult || e.button !== 0) return;
     const rect = $("chart").getBoundingClientRect();
     const days = lastResult.days;
     const position = ((e.clientX-rect.left)*640/rect.width-45)/570;
@@ -370,7 +912,7 @@ $("chart").onpointerdown = e => {
     drag = {
         pointer:e.pointerId,
         y:e.clientY,
-        daily:parseMoney($("daily").value),
+        daily:appliedAvailability.daily,
         centsPerPixel:(max-min)*220/(160*rect.height)/(index+1)
     };
     $("chart").setPointerCapture(e.pointerId);
@@ -378,23 +920,120 @@ $("chart").onpointerdown = e => {
 };
 
 $("chart").onpointermove = e => {
+    if(chartPress && chartPress.pointer === e.pointerId){
+        if(Math.hypot(
+            e.clientX-chartPress.x,
+            e.clientY-chartPress.y
+        ) > 5)
+            chartPress.moved = true;
+
+        if(!chartPress.moved) return;
+    }
     if(!drag || drag.pointer !== e.pointerId) return;
     setBudget(Math.round(
         drag.daily+(e.clientY-drag.y)*drag.centsPerPixel
     ));
 };
 
-$("chart").onpointerup =
+$("chart").onpointerup = e => {
+    if(chartPress &&
+       chartPress.pointer === e.pointerId &&
+       !chartPress.moved){
+        selectedDay = chartPress.date;
+        renderDailyDetails();
+    }
+
+    chartPress = null;
+    drag = null;
+};
+
 $("chart").onpointercancel =
-$("chart").onlostpointercapture = () => {drag=null;};
+$("chart").onlostpointercapture = () => {
+    chartPress = null;
+    drag = null;
+};
+
+let appliedAvailability = null;
+const availabilityFields = ["initial","daily","start","end"];
+
+function draftAvailability() {
+    return {
+        start:$("start").value,
+        end:$("end").value,
+        initial:parseMoney($("initial").value),
+        daily:parseMoney($("daily").value)
+    };
+}
+
+function availabilityPending() {
+    if(!appliedAvailability) return false;
+
+    try {
+        const draft = draftAvailability();
+        return availabilityFields.some(
+            id => draft[id] !== appliedAvailability[id]
+        );
+    } catch(error) {
+        return true;
+    }
+}
+
+function refreshAvailabilityStatus() {
+    const pending = availabilityPending();
+
+    $("applyAvailability").disabled = !pending;
+    $("availabilityStatus").textContent = pending
+        ? "Modifiche da applicare"
+        : "Disponibilità aggiornata";
+
+    $("availabilityStatus").className = pending
+        ? "availabilityPending"
+        : "good";
+}
+
+function requireAppliedAvailability() {
+    if(availabilityPending())
+        throw new Error(
+            "Premi Aggiorna disponibilità prima di continuare."
+        );
+}
+
+function applyAvailability() {
+    try {
+        const draft = draftAvailability();
+        const candidate = {
+            version:1,
+            ...draft,
+            events:events.map(e => ({...e}))
+        };
+
+        forecast(candidate);
+
+        forecastAccounts(accounts.map((a,i) => ({
+            name:a.name,
+            data:i===selectedAccount ? candidate : {
+                ...a.data,
+                start:draft.start,
+                end:draft.end
+            }
+        })));
+
+        appliedAvailability = {...draft};
+        refreshAvailabilityStatus();
+        cancelEdit();
+        renderEvents();
+        calculate();
+    } catch(error) {
+        alert(error.message);
+    }
+}
+
+$("applyAvailability").onclick = applyAvailability;
 
 function readData() {
     return {
         version:1,
-        start:$("start").value,
-        end:$("end").value,
-        initial:parseMoney($("initial").value),
-        daily:parseMoney($("daily").value),
+        ...appliedAvailability,
         events:events.map(e => ({...e}))
     };
 }
@@ -407,6 +1046,13 @@ function loadData(data) {
     $("initial").value = euroInput(data.initial);
     $("daily").value = euroInput(data.daily);
     $("eventDate").value = data.start;
+    appliedAvailability = {
+        start:data.start,
+        end:data.end,
+        initial:data.initial,
+        daily:data.daily
+    };
+    refreshAvailabilityStatus();
     events = data.events.map(e => ({
         date:e.date,label:e.label,amount:e.amount
     }));
@@ -421,10 +1067,54 @@ function cell(row,text,className="") {
     return td;
 }
 
+function renderOpeningBalance() {
+    const row = $("openingBalanceRow");
+    if(!row) return;
+
+    row.cells[0].textContent = appliedAvailability
+        ? dateLabel(appliedAvailability.start)
+        : "—";
+
+    const amountCell = row.cells[2];
+
+    try {
+        const amount = appliedAvailability.initial;
+        amountCell.textContent = money(amount);
+        amountCell.className = "right " +
+            (amount < 0 ? "bad" : "good");
+    } catch(error) {
+        amountCell.textContent = "—";
+        amountCell.className = "right";
+    }
+}
+
 function renderEvents() {
     $("events").replaceChildren();
+
+    const openingRow = $("events").insertRow();
+    openingRow.id = "openingBalanceRow";
+    openingRow.className = "openingBalance";
+
+    cell(openingRow,"");
+    cell(openingRow,"Saldo iniziale");
+    cell(openingRow,"","right");
+    cell(openingRow,"");
+
+    renderOpeningBalance();
     const sorted = events.map((e,i)=>({e,i}))
+        .filter(({e}) =>
+            e.date >= appliedAvailability.start &&
+            e.date <= appliedAvailability.end
+        )
         .sort((a,b)=>a.e.date.localeCompare(b.e.date));
+    const hidden = events.length - sorted.length;
+
+    $("movementPeriodStatus").textContent =
+        sorted.length + " movimenti nel periodo" +
+        (hidden
+            ? " · " + hidden + " fuori periodo (conservati)"
+            : "");
+
     for (const {e,i} of sorted) {
         const row = $("events").insertRow();
         cell(row,dateLabel(e.date));
@@ -493,6 +1183,7 @@ function chart(days) {
 }
 
 function calculate() {
+    renderOpeningBalance();
     try {
         const current = forecast(readData());
         const r = totalView
@@ -511,7 +1202,7 @@ function calculate() {
                 ).join("; ");
         }
         lastResult = r;
-        const daily = parseMoney($("daily").value);
+        const daily = appliedAvailability.daily;
         $("budgetSlider").disabled = totalView;
         $("budgetSlider").max =
             Math.max(3000,daily,current.sustainableDaily*2)/100;
@@ -533,17 +1224,35 @@ function calculate() {
         $("calendar").replaceChildren();
         for(const day of r.days){
             const row = $("calendar").insertRow();
-            cell(row, new Intl.DateTimeFormat("it-IT", {
+            const date = new Date(day.date);
+            const weekday = new Intl.DateTimeFormat("it-IT", {
                 weekday:"long",
                 timeZone:"UTC"
-            }).format(new Date(day.date))
-                .replace(/^./, c => c.toUpperCase())
-                + " " + dateLabel(day.date));
+            }).format(date).replace(/^./, c => c.toUpperCase());
+
+            const isToday = day.date === iso(new Date());
+            const isWeekend = [0,6].includes(date.getUTCDay());
+
+            row.classList.toggle("calendarToday", isToday);
+            row.classList.toggle("calendarWeekend", isWeekend);
+
+            const weekdayCell = cell(row,weekday,"calendarWeekday");
+            cell(row,dateLabel(day.date),"calendarDate");
+
+            if(isToday){
+                const badge = document.createElement("span");
+                badge.className = "todayBadge";
+                badge.textContent = "OGGI";
+                weekdayCell.append(badge);
+                row.setAttribute("aria-current","date");
+            }
             cell(row,money(day.balance),"right "+(day.balance<0?"bad":"good"));
         }
         chart(r.days);
+        renderDailyDetails();
     } catch(error) {
         lastResult = null;
+        $("dailyDetails").hidden = true;
         $("budgetSlider").disabled = true;
         for(const id of ["final","minimum","sustainable","required"])
             $(id).textContent = "—";
@@ -556,8 +1265,8 @@ function calculate() {
     }
 }
 
-for(const id of ["initial","daily","start","end"])
-    $(id).addEventListener("input",calculate);
+for(const id of availabilityFields)
+    $(id).addEventListener("input",refreshAvailabilityStatus);
 
 $("movementForm").onsubmit = e => {
     e.preventDefault();
@@ -586,8 +1295,7 @@ $("movementForm").onsubmit = e => {
 
 $("useBudget").onclick = () => {
     if(!totalView && lastResult && lastResult.baselineFeasible){
-        $("daily").value = euroInput(lastResult.sustainableDaily);
-        calculate();
+        setBudget(lastResult.sustainableDaily);
     }
 };
 
@@ -689,57 +1397,192 @@ function csvDate(value){
     return date;
 }
 
-function parseCSV(text){
-    text = text.replace(/^\uFEFF/,"");
 
-    const aliases = {
-        date:["data","date"],
-        label:["descrizione","label","description","causale"],
-        amount:["importo","amount"]
-    };
+function normalizeHeader(value){
+    return value.normalize("NFD")
+        .replace(/[\u0300-\u036f]/g,"")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g," ")
+        .trim();
+}
 
-    let rows, columns;
+function smartMoney(value){
+    let text = value.trim()
+        .replace(/[−–]/g,"-")
+        .replace(/EUR/gi,"")
+        .replace(/€|\s/g,"")
+        .replace(/^\+/,"");
 
-    for(const separator of [";",","]){
-        try {
-            const candidate = parseCSVRows(text,separator);
-            if(!candidate.length) continue;
+    if(!text)
+        throw new Error("Importo mancante");
 
-            const header = candidate[0].map(v=>v.trim().toLowerCase());
-            const indices = Object.fromEntries(
-                Object.entries(aliases).map(([key,names])=>[
-                    key,header.findIndex(v=>names.includes(v))
-                ])
-            );
+    if(/^-?\d{1,3}(\.\d{3})+,\d{1,2}$/.test(text))
+        text = text.replace(/\./g,"");
+    else if(/^-?\d{1,3}(,\d{3})+\.\d{1,2}$/.test(text))
+        text = text.replace(/,/g,"");
 
-            if(Object.values(indices).every(i=>i>=0)){
-                rows = candidate;
-                columns = indices;
-                break;
-            }
-        } catch(error) {}
+    return parseMoney(text);
+}
+
+function smartDate(value){
+    let text = value.trim();
+
+    const match = text.match(
+        /^(\d{1,2})[./-](\d{1,2})[./-](\d{4})$/
+    );
+
+    if(match)
+        text = match[3]+"-"+
+            match[2].padStart(2,"0")+"-"+
+            match[1].padStart(2,"0");
+
+    dateValue(text);
+    return text;
+}
+
+function readSmartTable(text){
+    text = text.replace(/^\uFEFF/,"").trim();
+
+    const fenced = text.match(
+        /^```[a-z]*\s*\n([\s\S]*?)\n```$/i
+    );
+
+    if(fenced) text = fenced[1].trim();
+
+    const lines = text.split(/\r?\n/)
+        .filter(line => line.trim());
+
+    if(lines.length >= 2 &&
+       lines[0].includes("|") &&
+       /^[\s|:-]+$/.test(lines[1]) &&
+       lines[1].includes("-")){
+
+        const rows = lines.filter((_,i)=>i!==1)
+            .map(line => line.trim()
+                .replace(/^\|/,"")
+                .replace(/\|$/,"")
+                .split("|")
+                .map(v=>v.trim()));
+
+        return {format:"Markdown",rows};
     }
 
-    if(!rows)
-        throw new Error("CSV: servono le colonne Data, Descrizione, Importo.");
+    const candidates = [];
 
-    return rows.slice(1).map((row,i)=>{
+    for(const [separator,format] of [
+        ["\t","TSV"],
+        [";","CSV (;)"],
+        [",","CSV (,)"]
+    ]){
         try {
-            if(row.length !== rows[0].length)
-                throw new Error("Numero di colonne errato");
+            const rows = parseCSVRows(text,separator);
 
-            const label = row[columns.label].trim();
-            if(!label) throw new Error("Descrizione mancante");
+            if(rows.length &&
+               rows[0].length >= 3 &&
+               rows.every(row=>row.length===rows[0].length))
+                candidates.push({format,rows});
+        } catch(error){}
+    }
 
-            return {
-                date:csvDate(row[columns.date]),
-                label,
-                amount:parseMoney(row[columns.amount])
-            };
-        } catch(error){
-            throw new Error("Record CSV "+(i+2)+": "+error.message);
+    if(!candidates.length)
+        throw new Error(
+            "Tabella non riconosciuta. Copia anche le intestazioni."
+        );
+
+    candidates.sort(
+        (a,b)=>b.rows[0].length-a.rows[0].length
+    );
+
+    return candidates[0];
+}
+
+function detectSmartColumns(headers){
+    const normalized = headers.map(normalizeHeader);
+
+    const aliases = {
+        date:[
+            "data","date","scadenza","data movimento",
+            "data operazione","data pagamento"
+        ],
+        label:[
+            "descrizione","description","label","attivita",
+            "causale","movimento","operazione","voce"
+        ],
+        amount:[
+            "importo","amount","importo eur","importo euro",
+            "valore","somma"
+        ],
+        state:[
+            "stato","status","note"
+        ]
+    };
+
+    return Object.fromEntries(
+        Object.entries(aliases).map(([key,names])=>[
+            key,normalized.findIndex(v=>names.includes(v))
+        ])
+    );
+}
+
+function parseSmartMovements(rows,columns){
+    const required = [
+        columns.date,columns.label,columns.amount
+    ];
+
+    if(required.some(i=>i<0 || i>=rows[0].length) ||
+       new Set(required).size!==3)
+        throw new Error(
+            "Associare Data, Descrizione e Importo."
+        );
+
+    const events = [];
+    let skipped = 0;
+
+    for(let i=1;i<rows.length;i++){
+        const row = rows[i];
+
+        if(row.length!==rows[0].length)
+            throw new Error("Riga "+(i+1)+": colonne non valide");
+
+        if(!row[columns.amount].trim()){
+            skipped++;
+            continue;
         }
-    });
+
+        try {
+            let label = row[columns.label].trim();
+
+            if(!label)
+                throw new Error("Descrizione mancante");
+
+            if(columns.state>=0 &&
+               !required.includes(columns.state) &&
+               row[columns.state]?.trim())
+                label += " - "+row[columns.state].trim();
+
+            events.push({
+                date:smartDate(row[columns.date]),
+                label,
+                amount:smartMoney(row[columns.amount])
+            });
+
+        } catch(error){
+            throw new Error(
+                "Riga "+(i+1)+": "+error.message
+            );
+        }
+    }
+
+    return {events,skipped};
+}
+
+function parseCSV(text){
+    const table = readSmartTable(text);
+    const columns = detectSmartColumns(table.rows[0]);
+
+    return parseSmartMovements(
+        table.rows,columns
+    ).events;
 }
 
 function csvField(value){
@@ -767,6 +1610,7 @@ function exportCSV(data){
 
 $("downloadCSV").onclick = () => {
     try {
+        requireAppliedAvailability();
         const data = readData();
         const blob = new Blob(
             [exportCSV(data)],
@@ -785,47 +1629,251 @@ $("downloadCSV").onclick = () => {
 $("upload").onclick = () => $("file").click();
 
 
+
+
+let smartImportSession = null;
+
+const smartFields = {
+    date:"smartDateColumn",
+    label:"smartLabelColumn",
+    amount:"smartAmountColumn",
+    state:"smartStateColumn"
+};
+
+function smartSelectedColumns(){
+    return Object.fromEntries(
+        Object.entries(smartFields).map(([key,id]) =>
+            [key, Number($(id).value)]
+        )
+    );
+}
+
+function refreshSmartPreview(){
+    const preview = $("smartImportPreview");
+    const summary = $("smartImportSummary");
+    const confirmButton = $("smartImportConfirm");
+
+    preview.replaceChildren();
+    confirmButton.disabled = true;
+
+    if(!smartImportSession) return;
+
+    smartImportSession.events = null;
+
+    try {
+        const {events: imported, skipped} =
+            parseSmartMovements(
+                smartImportSession.table.rows,
+                smartSelectedColumns()
+            );
+
+        if(!imported.length)
+            throw new Error("Nessun movimento finanziario riconosciuto.");
+
+        const current = readData();
+
+        forecast({
+            ...current,
+            events:[...events,...imported]
+        });
+
+        const net = imported.reduce(
+            (sum,e) => add(sum,e.amount),0
+        );
+
+        const outside = imported.filter(e =>
+            e.date < current.start ||
+            e.date > current.end
+        ).length;
+
+        for(const e of imported.slice(0,100)){
+            const row = preview.insertRow();
+
+            cell(row,dateLabel(e.date));
+            cell(row,e.label);
+            cell(
+                row,money(e.amount),
+                "right "+(e.amount<0?"bad":"good")
+            );
+        }
+
+        summary.textContent =
+            imported.length + " movimenti riconosciuti" +
+            " · " + skipped + " righe senza importo escluse" +
+            " · Totale netto: " + money(net) +
+            (outside
+                ? " · " + outside + " fuori periodo (conservati)"
+                : "") +
+            (imported.length>100
+                ? " · Anteprima limitata ai primi 100"
+                : "");
+
+        summary.className = "notice good";
+        smartImportSession.events = imported;
+        confirmButton.disabled = false;
+
+    } catch(error){
+        summary.textContent = error.message;
+        summary.className = "notice bad";
+    }
+}
+
+function openSmartImport(text){
+    const table = readSmartTable(text);
+    const headers = table.rows[0];
+    const detected = detectSmartColumns(headers);
+
+    smartImportSession = {
+        table,
+        account:selectedAccount,
+        events:null
+    };
+
+    for(const [key,id] of Object.entries(smartFields)){
+        const select = $(id);
+
+        select.replaceChildren(
+            new Option(
+                key==="state" ? "Nessuna" : "Seleziona colonna",
+                "-1"
+            )
+        );
+
+        headers.forEach((header,index)=>{
+            select.append(
+                new Option(
+                    header || "Colonna "+(index+1),
+                    String(index)
+                )
+            );
+        });
+
+        select.value = String(detected[key] ?? -1);
+    }
+
+    $("smartImportSource").textContent =
+        "Formato: "+table.format+
+        " · Conto: "+accounts[selectedAccount].name;
+
+    refreshSmartPreview();
+    $("smartImportDialog").showModal();
+}
+
+for(const id of Object.values(smartFields))
+    $(id).onchange = refreshSmartPreview;
+
+$("smartImportConfirm").onclick = () => {
+    try {
+        requireAppliedAvailability();
+
+        if(!smartImportSession ||
+           smartImportSession.account !== selectedAccount)
+            throw new Error("Conto di destinazione cambiato.");
+
+        refreshSmartPreview();
+
+        const imported = smartImportSession.events;
+
+        if(!imported || !imported.length)
+            throw new Error("Importazione non valida.");
+
+        const next = [...events,...imported];
+
+        forecast({...readData(),events:next});
+
+        cancelEdit();
+        events = next;
+
+        renderEvents();
+        calculate();
+
+        $("smartImportDialog").close();
+
+        status(
+            imported.length+
+            " movimenti importati. Premi Salva per conservarli."
+        );
+
+    } catch(error){
+        $("smartImportSummary").textContent = error.message;
+        $("smartImportSummary").className = "notice bad";
+    }
+};
+
+$("smartImportCancel").onclick = () =>
+    $("smartImportDialog").close();
+
+$("smartImportDialog").onclose = () => {
+    smartImportSession = null;
+};
+
+function importText(rawText){
+    requireAppliedAvailability();
+
+    if(rawText.length > 5000000)
+        throw new Error("Dati troppo grandi.");
+
+    let text = rawText.replace(/^\uFEFF/,"").trim();
+
+    const fenced = text.match(
+        /^```[a-z]*[ \t]*\r?\n([\s\S]*?)\r?\n```$/i
+    );
+
+    if(fenced)
+        text = fenced[1].trim();
+
+    if(!text)
+        throw new Error("Nessun dato da importare.");
+
+    if(/^[{\[]/.test(text)){
+        const data = JSON.parse(text);
+
+        if(confirm("Vuoi sostituire tutti i dati visualizzati?")){
+            loadWorkspace(data);
+            status("JSON importato. Premi Salva per conservarlo.");
+        }
+    } else {
+        openSmartImport(text);
+    }
+}
+
 $("file").onchange = async () => {
     try {
         const file = $("file").files[0];
         if(!file) return;
-        if(file.size>5000000) throw new Error("File troppo grande.");
-        const text = (await file.text()).replace(/^\uFEFF/,"");
+        if(file.size > 5000000)
+            throw new Error("File troppo grande.");
 
-        if(/^[\\s]*[\\{\\[]/.test(text)){
-            const data = JSON.parse(text);
-            if(confirm("Vuoi sostituire tutti i dati visualizzati?")){
-                loadWorkspace(data);
-                status("JSON importato. Premi Salva per conservarlo.");
-            }
-        } else {
-            const imported = parseCSV(text);
-            if(!imported.length)
-                throw new Error("Nessun movimento nel CSV.");
-
-            const current = readData();
-            forecast({...current,events:[...events,...imported]});
-
-            const preview = imported.slice(0,5).map(e=>
-                dateLabel(e.date)+" — "+e.label+" — "+money(e.amount)
-            ).join("\\n");
-
-            if(confirm(
-                "Aggiungere "+imported.length+" movimenti al conto "+
-                accounts[selectedAccount].name+"?\\n\\n"+
-                preview+
-                (imported.length>5?"\\n...":"")+
-                "\\n\\nAttenzione: eventuali duplicati saranno aggiunti."
-            )){
-                events.push(...imported);
-                renderEvents();
-                calculate();
-                status("CSV importato. Premi Salva per conservarlo.");
-            }
-        }
-    } catch(error){status("Importazione non riuscita: "+error.message);}
-    finally{$("file").value="";}
+        importText(await file.text());
+    } catch(error){
+        status("Importazione non riuscita: "+error.message);
+        alert("Importazione non riuscita: "+error.message);
+    } finally {
+        $("file").value = "";
+    }
 };
+
+document.addEventListener("paste", event => {
+    const target = event.target;
+
+    if(target instanceof Element &&
+       (target.closest("input,textarea,select") ||
+        target.isContentEditable))
+        return;
+
+    const text = event.clipboardData?.getData("text/plain");
+    if(!text?.trim()) return;
+
+    event.preventDefault();
+
+    try {
+        importText(text);
+    } catch(error){
+        status("Importazione non riuscita: "+error.message);
+        alert("Importazione non riuscita: "+error.message);
+    }
+});
+
 
 loadWorkspace({
     version:1,

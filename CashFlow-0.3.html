@@ -1,0 +1,2084 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GiadaWare — CashFlow Studio</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f1f5f9;color:#203047;font:18px system-ui,sans-serif}
+main{max-width:1000px;margin:auto;padding:20px}
+header{background:#173c42;color:white;padding:28px;border-radius:16px}
+h1{font-size:32px;margin:0}
+h2{font-size:23px;margin-top:0}
+p{line-height:1.5}
+small{font-size:14px}
+section{background:white;padding:24px;margin-top:18px;border-radius:14px;
+box-shadow:0 2px 8px #0000000a}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px}
+label{display:block;font-weight:600}
+input,select,button{font:inherit;padding:12px;border-radius:8px}
+input,select{width:100%;margin-top:7px;border:1px solid #aebdca;background:white}
+button{border:0;background:#17665e;color:white;cursor:pointer;font-weight:600}
+button:hover{filter:brightness(.92)}
+button.secondary{background:#e5edf1;color:#203047}
+button.danger{background:#a32929}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.metric{background:#f4f8f7;padding:18px;border-radius:10px}
+.metric strong{display:block;font-size:30px;margin-top:10px}
+.good{color:#14734d}
+.bad{color:#b42318}
+.notice{padding:14px;border-radius:8px;background:#edf3f7}
+table{width:100%;border-collapse:collapse;font-size:16px}
+td,th{text-align:left;padding:12px 8px;border-bottom:1px solid #e3e8ec}
+.right{text-align:right}
+.scroll{overflow-x:auto}
+svg{display:block;width:100%;height:auto;margin-top:15px;touch-action:none;cursor:ns-resize}
+input[type=range]{accent-color:#17665e;cursor:pointer}
+button:disabled,input:disabled{opacity:.5;cursor:not-allowed}
+footer{text-align:center;color:#64748b;padding:25px;font-size:14px}
+
+#storagePanel .actions{gap:8px}
+#storagePanel button{font-size:15px;padding:10px}
+.movementActions{white-space:nowrap}
+.movementActions button{font-size:14px;padding:8px;margin:2px}
+
+/* GIADAWARE_VISUAL_PASS */
+:root {
+    --gw-primary: #164e48;
+    --gw-accent: #d3b77b;
+    --gw-text: #253b40;
+    --gw-muted: #607477;
+    --gw-paper: #faf9f5;
+    --gw-border: #dce5df;
+}
+
+body {
+    background: #edf2ee;
+    color: var(--gw-text);
+    font-size: 17px;
+}
+
+main {
+    padding: 24px;
+}
+
+header {
+    background: linear-gradient(125deg,#123b37,#20645a);
+    border-radius: 14px;
+    border-bottom: 4px solid var(--gw-accent);
+    padding: 30px;
+    box-shadow: 0 6px 20px #123b3718;
+}
+
+.gw-brand {
+    color: #e4ce9f;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+}
+
+header h1 {
+    font-size: clamp(28px,5vw,36px);
+    letter-spacing: -1px;
+    font-weight: 750;
+}
+
+header p {
+    color: #e5eeea;
+    margin: 10px 0 18px;
+}
+
+header small {
+    display: inline-block;
+    border: 1px solid #ffffff40;
+    border-radius: 5px;
+    padding: 5px 10px;
+    color: #ffffff;
+}
+
+.gw-slogan {
+    margin-top: 20px;
+    font-size: 13px;
+    font-style: italic;
+    color: #e4ce9f;
+}
+
+section {
+    background: var(--gw-paper);
+    border: 1px solid var(--gw-border);
+    border-radius: 12px;
+    padding: 24px;
+    box-shadow: 0 3px 12px #163c3410;
+}
+
+h2 {
+    color: var(--gw-primary);
+    font-size: 22px;
+    letter-spacing: -.4px;
+    border-bottom: 1px solid var(--gw-border);
+    padding-bottom: 12px;
+}
+
+label {
+    color: var(--gw-text);
+    font-size: 15px;
+}
+
+input, select {
+    border-color: #bdccc3;
+    background: #fff;
+    color: var(--gw-text);
+}
+
+input:focus, select:focus, button:focus-visible {
+    outline: 2px solid #39877b;
+    outline-offset: 3px;
+}
+
+button {
+    background: var(--gw-primary);
+    font-size: 15px;
+    border-radius: 7px;
+    transition: background-color .15s;
+}
+
+button.secondary {
+    background: #e5ece6;
+    color: var(--gw-primary);
+}
+
+button.danger {
+    background: #a32929;
+}
+
+.metric {
+    background: #f0f5f0;
+    border: 1px solid var(--gw-border);
+    border-top: 3px solid #608f80;
+    border-radius: 9px;
+    font-size: 14px;
+}
+
+.metric strong {
+    font-size: 29px;
+    letter-spacing: -1px;
+    font-variant-numeric: tabular-nums;
+}
+
+.good { color: #16704c; }
+.bad { color: #b42318; }
+
+.notice {
+    border-left: 3px solid #608f80;
+    background: #edf3ee;
+}
+
+.notice.bad {
+    border-color: #b42318;
+    background: #fff1ef;
+}
+
+th {
+    background: #e9f0e9;
+    color: var(--gw-primary);
+    font-size: 14px;
+}
+
+td, th {
+    border-bottom-color: var(--gw-border);
+}
+
+td {
+    font-variant-numeric: tabular-nums;
+}
+
+tbody tr:nth-child(even) {
+    background: #f1f5f0;
+}
+
+#chart {
+    background: #ffffff;
+    border: 1px solid var(--gw-border);
+    border-radius: 10px;
+}
+
+summary {
+    color: var(--gw-primary);
+    font-weight: 600;
+    cursor: pointer;
+    padding: 12px 0;
+}
+
+footer {
+    color: var(--gw-muted);
+    font-size: 13px;
+    letter-spacing: .3px;
+}
+
+@media (max-width: 600px) {
+    main { padding: 12px; }
+    header, section { padding: 18px; }
+    .metric strong { font-size: 25px; }
+}
+
+
+/* GIADAWARE_CALENDAR_REFINEMENT */
+.calendarWeekday {
+    width: 40%;
+    text-align: left;
+}
+
+.calendarDate {
+    width: 25%;
+    text-align: center;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+#calendar td.right {
+    text-align: right;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+#calendar tr.calendarWeekend {
+    background: #e8eee8;
+}
+
+#calendar tr.calendarToday {
+    background: #dcebe0;
+    font-weight: 700;
+}
+
+#calendar tr.calendarToday td {
+    border-top: 1px solid #b69a59;
+    border-bottom: 1px solid #b69a59;
+}
+
+#calendar tr.calendarToday td:first-child {
+    box-shadow: inset 4px 0 #b69a59;
+    padding-left: 14px;
+}
+
+.todayBadge {
+    display: inline-block;
+    margin-left: 8px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: #164e48;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .5px;
+    vertical-align: middle;
+}
+
+@media (max-width: 600px) {
+    .todayBadge {
+        display: block;
+        width: fit-content;
+        margin: 4px 0 0;
+    }
+}
+
+.clipboardHint {
+    align-self: center;
+    color: var(--gw-muted,#607477);
+    font-size: 13px;
+}
+
+kbd {
+    font: inherit;
+    font-weight: 600;
+    background: #edf2ee;
+    border: 1px solid #bdccc3;
+    border-radius: 4px;
+    padding: 2px 6px;
+}
+
+/* GIADAWARE_OPENING_BALANCE */
+#events tr.openingBalance {
+    background: #e0ebe3;
+    font-weight: 700;
+}
+
+#events tr.openingBalance td {
+    border-bottom: 2px solid #608f80;
+    padding-top: 15px;
+    padding-bottom: 15px;
+}
+
+#events tr.openingBalance td:first-child {
+    box-shadow: inset 4px 0 #b69a59;
+    padding-left: 14px;
+}
+
+#events td.right {
+    text-align: right;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+#availabilityStatus {
+    align-self: center;
+    font-size: 13px;
+}
+
+.availabilityPending {
+    color: #86651e;
+    font-weight: 600;
+}
+
+/* GIADAWARE_DAILY_DETAILS */
+#dailyDetails {
+    margin-top: 16px;
+    padding: 18px;
+    border: 1px solid var(--gw-border);
+    border-left: 4px solid var(--gw-accent);
+    border-radius: 9px;
+    background: #f0f5f0;
+}
+
+#dailyDetails h3 {
+    margin: 0 0 14px;
+    color: var(--gw-primary);
+    font-size: 17px;
+}
+
+.detailRow {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 16px;
+    padding: 9px 0;
+    font-size: 15px;
+}
+
+.detailRow strong {
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+.detailTotal {
+    border-top: 1px solid var(--gw-border);
+    margin-top: 8px;
+    padding-top: 14px;
+    font-weight: 700;
+}
+
+.detailTotal strong {
+    font-size: 22px;
+}
+
+#movementPeriodStatus {
+    color: var(--gw-muted,#607477);
+    font-size: 13px;
+    margin: 12px 0 0;
+}
+
+/* GIADAWARE_SMART_IMPORT */
+#smartImportDialog {
+    width: min(850px, 94vw);
+    max-height: 90vh;
+    overflow: auto;
+    border: 1px solid var(--gw-border);
+    border-top: 4px solid var(--gw-accent);
+    border-radius: 12px;
+    background: var(--gw-paper);
+    color: var(--gw-text);
+    padding: 24px;
+    box-shadow: 0 16px 60px #123b3740;
+}
+
+#smartImportDialog::backdrop {
+    background: #123b3770;
+}
+
+#smartImportDialog h3 {
+    color: var(--gw-primary);
+    font-size: 17px;
+}
+
+#smartImportDialog .scroll {
+    max-height: 36vh;
+    overflow: auto;
+}
+
+#smartImportDialog th {
+    position: sticky;
+    top: 0;
+}
+
+#smartImportDialog small {
+    color: var(--gw-muted);
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="gw-brand">GiadaWare</div>
+<h1>CashFlow Studio</h1>
+<p>Quanto potrò spendere senza rimanere senza soldi?</p>
+<small>GiadaWare · KISS Edition 0.3</small>
+<div class="gw-slogan">Non limitarti a sapere dove sono finiti i tuoi soldi. Scopri fin dove possono portarti.</div>
+</header>
+
+<section>
+<h2>1. I miei conti</h2>
+<div class="grid">
+<label>Conto selezionato
+<select id="accountSelect"></select></label>
+<div class="actions">
+<button id="addAccount">Aggiungi conto</button>
+<button id="renameAccount" class="secondary">Rinomina</button>
+<button id="removeAccount" class="secondary">Elimina conto</button>
+</div>
+</div>
+<p id="accountNotice"></p>
+<h2>La mia disponibilità</h2>
+<div class="grid">
+<label>Soldi disponibili oggi (€)
+<input id="initial" inputmode="decimal" value="0,00"></label>
+<label>Da quando
+<input id="start" type="date"></label>
+<label>Fino a quando
+<input id="end" type="date"></label>
+<label>Budget giornaliero scelto (€)
+<input id="daily" inputmode="decimal" value="0,00"></label>
+</div>
+<div class="actions">
+<button id="applyAvailability" type="button">Aggiorna disponibilità</button>
+<small id="availabilityStatus" role="status"></small>
+</div>
+</section>
+
+<section>
+<h2>2. Entrate e spese previste</h2>
+<form id="movementForm">
+<div class="grid">
+<label>Data<input id="eventDate" type="date" required></label>
+<label>Descrizione<input id="eventLabel" required maxlength="200"
+placeholder="Es. Pensione, bolletta"></label>
+<label>Tipo<select id="eventType">
+<option value="expense">Spesa</option>
+<option value="income">Entrata</option>
+</select></label>
+<label>Importo (€)<input id="eventAmount" inputmode="decimal" required></label>
+</div>
+<div class="actions">
+<button id="submitMovement" type="submit">Aggiungi movimento</button>
+<button id="cancelEdit" type="button" class="secondary" hidden>
+Annulla modifica</button>
+</div>
+</form>
+<div class="scroll">
+<table>
+<thead><tr><th>Data</th><th>Descrizione</th>
+<th class="right">Importo</th><th></th></tr></thead>
+<tbody id="events"></tbody>
+</table>
+<p id="movementPeriodStatus" role="status"></p>
+</div>
+</section>
+
+<section>
+<h2>3. Come andrà il mese?</h2>
+<div class="actions">
+<button id="toggleTotal" class="secondary">
+Mostra tutti i conti</button>
+</div>
+<p id="totalNotice"></p>
+<div class="grid">
+<div class="metric">Disponibilità finale<strong id="final">—</strong></div>
+<div class="metric">Disponibilità minima<strong id="minimum">—</strong>
+<small id="minimumDate"></small></div>
+<div class="metric">Budget massimo sostenibile
+<strong id="sustainable">—</strong></div>
+<div class="metric">Soldi aggiuntivi necessari
+<strong id="required">—</strong></div>
+</div>
+<p id="message" class="notice" role="status"></p>
+<svg id="chart" viewBox="0 0 640 220" role="img"
+aria-label="Andamento della disponibilità giornaliera"></svg>
+<div id="dailyDetails" hidden aria-live="polite"></div>
+<label for="budgetSlider">Prova a cambiare la spesa quotidiana</label>
+<input id="budgetSlider" type="range" min="0" max="100" step="0.01" value="0">
+<small>Muovi il cursore oppure trascina verticalmente un punto del grafico.</small>
+<div class="actions">
+<button id="useBudget">Usa il budget sostenibile</button>
+</div>
+<details>
+<summary>Disponibilità giorno per giorno</summary>
+<div class="scroll">
+<table>
+<thead><tr>
+<th class="calendarWeekday">Giorno</th>
+<th class="calendarDate">Data</th>
+<th class="right">Disponibilità</th>
+</tr></thead>
+<tbody id="calendar"></tbody>
+</table>
+</div>
+</details>
+</section>
+
+<section id="storagePanel">
+<h2>4. Conserva i tuoi dati</h2>
+<p>Puoi cambiare importi e date per fare delle prove.
+I dati conservati non cambiano finché non premi Salva.</p>
+<div class="actions">
+<button id="save">Salva tutti i conti</button>
+<button id="restore" class="secondary">Ripristina tutti i conti</button>
+<button id="download" class="secondary">Esporta JSON (tutti)</button>
+<button id="downloadCSV" class="secondary">Esporta CSV (conto attivo)</button>
+<button id="upload" class="secondary">Importa dati</button>
+<small class="clipboardHint">oppure incolla con <kbd>Ctrl+V</kbd></small>
+<input id="file" type="file" accept=".json,.csv,application/json,text/csv,application/csv,text/plain,application/vnd.ms-excel" hidden>
+</div>
+<p id="storageStatus" class="notice" role="status"></p>
+<small>I dati rimangono sul computer.
+Conserva una copia JSON in un posto sicuro.</small>
+</section>
+
+<footer>
+GiadaWare — CashFlow Studio<br>
+Born from real life. Built for real life.
+</footer>
+</main>
+
+
+<dialog id="smartImportDialog">
+    <h2>Importazione intelligente</h2>
+    <p id="smartImportSource"></p>
+
+    <div class="grid">
+        <label>Data
+            <select id="smartDateColumn"></select>
+        </label>
+        <label>Descrizione
+            <select id="smartLabelColumn"></select>
+        </label>
+        <label>Importo
+            <select id="smartAmountColumn"></select>
+        </label>
+        <label>Stato / Note (facoltativo)
+            <select id="smartStateColumn"></select>
+        </label>
+    </div>
+
+    <h3>Anteprima dei movimenti</h3>
+
+    <div class="scroll">
+        <table>
+            <thead>
+                <tr>
+                    <th>Data</th>
+                    <th>Descrizione</th>
+                    <th class="right">Importo</th>
+                </tr>
+            </thead>
+            <tbody id="smartImportPreview"></tbody>
+        </table>
+    </div>
+
+    <p id="smartImportSummary" role="status"></p>
+
+    <small>
+        I movimenti saranno aggiunti al conto selezionato.
+        Eventuali duplicati non saranno eliminati automaticamente.
+    </small>
+
+    <div class="actions">
+        <button id="smartImportConfirm" type="button" disabled>
+            Conferma importazione
+        </button>
+        <button id="smartImportCancel" type="button" class="secondary">
+            Annulla
+        </button>
+    </div>
+</dialog>
+
+<script>
+"use strict";
+const DAY = 86400000;
+
+function dateValue(value) {
+    if (typeof value !== "string" ||
+        !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+        throw new TypeError("Data non valida");
+    }
+    const timestamp = Date.parse(value);
+    if (!Number.isFinite(timestamp) ||
+        new Date(timestamp).toISOString().slice(0, 10) !== value) {
+        throw new RangeError("Data inesistente");
+    }
+    return timestamp;
+}
+
+function cents(value) {
+    if (!Number.isSafeInteger(value)) {
+        throw new TypeError("Importo non valido in centesimi");
+    }
+    return value;
+}
+
+function add(a, b) {
+    return cents(a + b);
+}
+
+function validate(data) {
+    if (!data || data.version !== 1) {
+        throw new TypeError("Formato non supportato");
+    }
+
+    const start = dateValue(data.start);
+    const end = dateValue(data.end);
+
+    if (end < start || (end - start) / DAY > 365) {
+        throw new RangeError("Intervallo non valido");
+    }
+
+    cents(data.initial);
+    cents(data.daily);
+
+    if (data.daily < 0 || !Array.isArray(data.events)) {
+        throw new TypeError("Budget o movimenti non validi");
+    }
+
+    for (const event of data.events) {
+        dateValue(event.date);
+
+        if (typeof event.label !== "string" ||
+            !event.label.trim()) {
+            throw new TypeError("Movimento non valido");
+        }
+
+        cents(event.amount);
+    }
+
+    return data;
+}
+
+function forecast(data) {
+    validate(data);
+
+    const movements = new Map();
+
+    for (const event of data.events) {
+        if (event.date < data.start || event.date > data.end)
+            continue;
+
+        movements.set(
+            event.date,
+            add(movements.get(event.date) ?? 0, event.amount)
+        );
+    }
+
+    let baseline = data.initial;
+    let balance = data.initial;
+    let sustainable = Infinity;
+    let minimum = Infinity;
+    let minimumDate = null;
+    let firstDeficit = null;
+    let baselineMinimum = Infinity;
+    const days = [];
+
+    for (
+        let t = dateValue(data.start), n = 1;
+        t <= dateValue(data.end);
+        t += DAY, n++
+    ) {
+        const date = new Date(t).toISOString().slice(0, 10);
+        const movement = movements.get(date) ?? 0;
+
+        baseline = add(baseline, movement);
+        balance = add(add(balance, movement), -data.daily);
+
+        baselineMinimum = Math.min(baselineMinimum, baseline);
+        sustainable = Math.min(sustainable, Math.floor(baseline / n));
+
+        if (balance < minimum) {
+            minimum = balance;
+            minimumDate = date;
+        }
+
+        if (balance < 0 && firstDeficit === null) {
+            firstDeficit = date;
+        }
+
+        days.push({
+            date,
+            movement,
+            daily: data.daily,
+            balance
+        });
+    }
+
+    return {
+        days,
+        final: balance,
+        minimum,
+        minimumDate,
+        firstDeficit,
+        sustainableDaily: Math.max(0, sustainable),
+        requiredLiquidity: Math.max(0, -minimum),
+        baselineFeasible: baselineMinimum >= 0
+    };
+}
+
+function exportJSON(data) {
+    return JSON.stringify(validate(data), null, 2);
+}
+
+function importJSON(text) {
+    return validate(JSON.parse(text));
+}
+
+
+
+
+function forecastAccounts(accounts) {
+    if (!Array.isArray(accounts) || !accounts.length)
+        throw new Error("Nessun conto disponibile");
+
+    const { start, end } = accounts[0].data;
+
+    const results = accounts.map(account => {
+        if (account.data.start !== start ||
+            account.data.end !== end)
+            throw new Error("I conti devono avere lo stesso periodo");
+
+        return {
+            name: account.name,
+            ...forecast(account.data)
+        };
+    });
+
+    const days = results[0].days.map((day, i) => {
+        const balance = results.reduce(
+            (sum, account) => {
+                const value = sum + account.days[i].balance;
+                if (!Number.isSafeInteger(value))
+                    throw new Error("Overflow aritmetico");
+                return value;
+            }, 0
+        );
+
+        return { date: day.date, balance };
+    });
+
+    const minimum = days.reduce(
+        (a, b) => a.balance <= b.balance ? a : b
+    );
+
+    return {
+        accounts: results,
+        days,
+        final: days.at(-1).balance,
+        minimum: minimum.balance,
+        minimumDate: minimum.date,
+        firstDeficit: days.find(d => d.balance < 0)?.date ?? null,
+        requiredLiquidity: Math.max(0, -minimum.balance),
+        accountDeficits: results
+            .filter(account => account.firstDeficit !== null)
+            .map(account => ({
+                name: account.name,
+                date: account.firstDeficit,
+                requiredLiquidity: account.requiredLiquidity
+            }))
+    };
+}
+
+const $ = id => document.getElementById(id);
+const KEY = "giadaware.cashflow.v2";
+const money = v => (v / 100).toLocaleString("it-IT", {
+    style:"currency",currency:"EUR"
+});
+const euroInput = v => (v / 100).toFixed(2).replace(".",",");
+const dateLabel = d => d.split("-").reverse().join("/");
+const iso = d => [
+    d.getFullYear(),
+    String(d.getMonth()+1).padStart(2,"0"),
+    String(d.getDate()).padStart(2,"0")
+].join("-");
+
+function parseMoney(value) {
+    const s = value.trim().replace(",",".");
+    if (!/^-?[0-9]+(?:[.][0-9]{1,2})?$/.test(s))
+        throw new Error("Inserisci un importo valido, con massimo due decimali.");
+    const negative = s.startsWith("-");
+    const parts = s.replace(/^-/,"").split(".");
+    const amount = Number(parts[0]) * 100 +
+        Number((parts[1] || "").padEnd(2,"0"));
+    if (!Number.isSafeInteger(amount))
+        throw new Error("Importo troppo grande.");
+    return negative ? -amount : amount;
+}
+
+const today = new Date();
+let events = [];
+let editingIndex = null;
+
+function cancelEdit(){
+    editingIndex = null;
+    $("submitMovement").textContent = "Aggiungi movimento";
+    $("cancelEdit").hidden = true;
+    $("eventLabel").value = "";
+    $("eventAmount").value = "";
+}
+
+function editMovement(index){
+    const event = events[index];
+    editingIndex = index;
+    $("eventDate").value = event.date;
+    $("eventLabel").value = event.label;
+    $("eventAmount").value = euroInput(Math.abs(event.amount));
+    $("eventType").value = event.amount < 0 ? "expense" : "income";
+    $("submitMovement").textContent = "Conferma modifica";
+    $("cancelEdit").hidden = false;
+    $("eventLabel").focus();
+}
+
+$("cancelEdit").onclick = cancelEdit;
+let accounts = [];
+let selectedAccount = 0;
+let totalView = false;
+
+function captureAccounts() {
+    const current = readData();
+    forecast(current);
+
+    const next = accounts.map((a,i) => ({
+        name:a.name,
+        data:i===selectedAccount ? current : {
+            ...a.data,
+            start:current.start,
+            end:current.end
+        }
+    }));
+
+    forecastAccounts(next);
+    return next;
+}
+
+function syncAccounts() {
+    requireAppliedAvailability();
+    accounts = captureAccounts();
+}
+
+function renderAccounts() {
+    $("accountSelect").replaceChildren();
+    accounts.forEach((a,i)=>{
+        const option = new Option(a.name,String(i));
+        $("accountSelect").append(option);
+    });
+    $("accountSelect").value = String(selectedAccount);
+    $("removeAccount").disabled = accounts.length <= 1;
+    $("accountNotice").textContent =
+        accounts.length + " conti disponibili";
+}
+
+function showAccount(index) {
+    selectedAccount = index;
+    totalView = false;
+    $("toggleTotal").textContent = "Mostra tutti i conti";
+    renderAccounts();
+    loadData(accounts[index].data);
+}
+
+function accountAction(action) {
+    try {
+        syncAccounts();
+        action();
+    } catch(error) {
+        alert(error.message);
+        renderAccounts();
+    }
+}
+
+$("accountSelect").onchange = () => {
+    const index = Number($("accountSelect").value);
+    accountAction(()=>showAccount(index));
+};
+
+$("addAccount").onclick = () => accountAction(()=>{
+    const name = prompt("Nome del nuovo conto");
+    if(!name || !name.trim()) return;
+
+    accounts.push({
+        name:name.trim(),
+        data:{
+            ...readData(),
+            initial:0,
+            daily:0,
+            events:[]
+        }
+    });
+    showAccount(accounts.length-1);
+});
+
+$("renameAccount").onclick = () => accountAction(()=>{
+    const name = prompt("Nome del conto",accounts[selectedAccount].name);
+    if(!name || !name.trim()) return;
+    accounts[selectedAccount].name = name.trim();
+    renderAccounts();
+    calculate();
+});
+
+$("removeAccount").onclick = () => accountAction(()=>{
+    if(accounts.length<=1) return;
+    if(!confirm("Eliminare il conto selezionato?")) return;
+    accounts.splice(selectedAccount,1);
+    showAccount(0);
+});
+
+$("toggleTotal").onclick = () => accountAction(()=>{
+    totalView = !totalView;
+    $("toggleTotal").textContent = totalView
+        ? "Mostra il conto selezionato"
+        : "Mostra tutti i conti";
+    calculate();
+});
+
+function readWorkspace() {
+    requireAppliedAvailability();
+    return {
+        version:2,
+        accounts:captureAccounts()
+    };
+}
+
+function loadWorkspace(data) {
+    let next;
+    if(data.version===1){
+        forecast(data);
+        next = [{name:"Conto principale",data}];
+    } else if(data.version===2){
+        if(!Array.isArray(data.accounts) || !data.accounts.length)
+            throw new Error("Nessun conto disponibile");
+        next = data.accounts.map(a=>{
+            if(typeof a.name!=="string" || !a.name.trim())
+                throw new Error("Nome conto non valido");
+            return {name:a.name,data:validate(a.data)};
+        });
+        forecastAccounts(next);
+    } else {
+        throw new Error("Formato non supportato");
+    }
+    accounts = next;
+    showAccount(0);
+}
+let lastResult = null;
+let drag = null;
+let selectedDay = null;
+let chartPress = null;
+
+function renderDailyDetails(){
+    const panel = $("dailyDetails");
+    panel.replaceChildren();
+    panel.hidden = true;
+
+    if(!selectedDay || !lastResult) return;
+
+    const day = lastResult.days.find(d => d.date === selectedDay);
+    if(!day) return;
+
+    const title = document.createElement("h3");
+    title.textContent = new Intl.DateTimeFormat("it-IT",{
+        weekday:"long",
+        day:"numeric",
+        month:"long",
+        year:"numeric",
+        timeZone:"UTC"
+    }).format(new Date(day.date))
+        .replace(/^./, c => c.toUpperCase());
+
+    panel.append(title);
+
+    const data = totalView
+        ? captureAccounts().map(a => a.data)
+        : [readData()];
+
+    const movements = data.flatMap(a =>
+        a.events.filter(e => e.date === selectedDay)
+    );
+
+    const daily = data.reduce((sum,a) => sum + a.daily,0);
+    const net = movements.reduce((sum,e) => sum + e.amount,0);
+
+    function detailRow(label, amount, css=""){
+        const row = document.createElement("div");
+        row.className = "detailRow " + css;
+
+        const name = document.createElement("span");
+        name.textContent = label;
+
+        const value = document.createElement("strong");
+        value.textContent = money(amount);
+        value.className = amount < 0 ? "bad" : "good";
+
+        row.append(name,value);
+        panel.append(row);
+    }
+
+    detailRow(
+        "Disponibilità precedente",
+        day.balance - net + daily
+    );
+
+    for(const movement of movements)
+        detailRow(movement.label,movement.amount);
+
+    detailRow("Budget giornaliero",-daily);
+
+    detailRow(
+        "Disponibilità a fine giornata",
+        day.balance,
+        "detailTotal"
+    );
+
+    panel.hidden = false;
+}
+
+function setBudget(cents) {
+    if(!Number.isSafeInteger(cents)) return;
+    if(availabilityPending()) return;
+
+    appliedAvailability.daily = Math.max(0,cents);
+    $("daily").value = euroInput(appliedAvailability.daily);
+    refreshAvailabilityStatus();
+    calculate();
+}
+
+$("budgetSlider").oninput = () =>
+    setBudget(parseMoney($("budgetSlider").value));
+
+$("chart").onpointerdown = e => {
+    chartPress = null;
+
+    if(lastResult && e.button === 0){
+        const rect = $("chart").getBoundingClientRect();
+        const point = $("chart").createSVGPoint();
+
+        point.x = e.clientX;
+        point.y = e.clientY;
+
+        const local = point.matrixTransform(
+            $("chart").getScreenCTM().inverse()
+        );
+
+        const days = lastResult.days;
+        const index = Math.max(0,Math.min(
+            days.length-1,
+            Math.round((local.x-45)/570*(days.length-1))
+        ));
+
+        chartPress = {
+            pointer:e.pointerId,
+            x:e.clientX,
+            y:e.clientY,
+            date:days[index].date,
+            moved:false
+        };
+
+        $("chart").setPointerCapture(e.pointerId);
+    }
+    if(totalView || availabilityPending() || !lastResult || e.button !== 0) return;
+    const rect = $("chart").getBoundingClientRect();
+    const days = lastResult.days;
+    const position = ((e.clientX-rect.left)*640/rect.width-45)/570;
+    const index = Math.max(0,Math.min(days.length-1,
+        Math.round(position*(days.length-1))));
+    const min = Math.min(0,...days.map(d=>d.balance));
+    const max = Math.max(100,...days.map(d=>d.balance));
+    drag = {
+        pointer:e.pointerId,
+        y:e.clientY,
+        daily:appliedAvailability.daily,
+        centsPerPixel:(max-min)*220/(160*rect.height)/(index+1)
+    };
+    $("chart").setPointerCapture(e.pointerId);
+    e.preventDefault();
+};
+
+$("chart").onpointermove = e => {
+    if(chartPress && chartPress.pointer === e.pointerId){
+        if(Math.hypot(
+            e.clientX-chartPress.x,
+            e.clientY-chartPress.y
+        ) > 5)
+            chartPress.moved = true;
+
+        if(!chartPress.moved) return;
+    }
+    if(!drag || drag.pointer !== e.pointerId) return;
+    setBudget(Math.round(
+        drag.daily+(e.clientY-drag.y)*drag.centsPerPixel
+    ));
+};
+
+$("chart").onpointerup = e => {
+    if(chartPress &&
+       chartPress.pointer === e.pointerId &&
+       !chartPress.moved){
+        selectedDay = chartPress.date;
+        renderDailyDetails();
+    }
+
+    chartPress = null;
+    drag = null;
+};
+
+$("chart").onpointercancel =
+$("chart").onlostpointercapture = () => {
+    chartPress = null;
+    drag = null;
+};
+
+let appliedAvailability = null;
+const availabilityFields = ["initial","daily","start","end"];
+
+function draftAvailability() {
+    return {
+        start:$("start").value,
+        end:$("end").value,
+        initial:parseMoney($("initial").value),
+        daily:parseMoney($("daily").value)
+    };
+}
+
+function availabilityPending() {
+    if(!appliedAvailability) return false;
+
+    try {
+        const draft = draftAvailability();
+        return availabilityFields.some(
+            id => draft[id] !== appliedAvailability[id]
+        );
+    } catch(error) {
+        return true;
+    }
+}
+
+function refreshAvailabilityStatus() {
+    const pending = availabilityPending();
+
+    $("applyAvailability").disabled = !pending;
+    $("availabilityStatus").textContent = pending
+        ? "Modifiche da applicare"
+        : "Disponibilità aggiornata";
+
+    $("availabilityStatus").className = pending
+        ? "availabilityPending"
+        : "good";
+}
+
+function requireAppliedAvailability() {
+    if(availabilityPending())
+        throw new Error(
+            "Premi Aggiorna disponibilità prima di continuare."
+        );
+}
+
+function applyAvailability() {
+    try {
+        const draft = draftAvailability();
+        const candidate = {
+            version:1,
+            ...draft,
+            events:events.map(e => ({...e}))
+        };
+
+        forecast(candidate);
+
+        forecastAccounts(accounts.map((a,i) => ({
+            name:a.name,
+            data:i===selectedAccount ? candidate : {
+                ...a.data,
+                start:draft.start,
+                end:draft.end
+            }
+        })));
+
+        appliedAvailability = {...draft};
+        refreshAvailabilityStatus();
+        cancelEdit();
+        renderEvents();
+        calculate();
+    } catch(error) {
+        alert(error.message);
+    }
+}
+
+$("applyAvailability").onclick = applyAvailability;
+
+function readData() {
+    return {
+        version:1,
+        ...appliedAvailability,
+        events:events.map(e => ({...e}))
+    };
+}
+
+function loadData(data) {
+    forecast(data);
+    cancelEdit();
+    $("start").value = data.start;
+    $("end").value = data.end;
+    $("initial").value = euroInput(data.initial);
+    $("daily").value = euroInput(data.daily);
+    $("eventDate").value = data.start;
+    appliedAvailability = {
+        start:data.start,
+        end:data.end,
+        initial:data.initial,
+        daily:data.daily
+    };
+    refreshAvailabilityStatus();
+    events = data.events.map(e => ({
+        date:e.date,label:e.label,amount:e.amount
+    }));
+    renderEvents();
+    calculate();
+}
+
+function cell(row,text,className="") {
+    const td = row.insertCell();
+    td.textContent = text;
+    td.className = className;
+    return td;
+}
+
+function renderOpeningBalance() {
+    const row = $("openingBalanceRow");
+    if(!row) return;
+
+    row.cells[0].textContent = appliedAvailability
+        ? dateLabel(appliedAvailability.start)
+        : "—";
+
+    const amountCell = row.cells[2];
+
+    try {
+        const amount = appliedAvailability.initial;
+        amountCell.textContent = money(amount);
+        amountCell.className = "right " +
+            (amount < 0 ? "bad" : "good");
+    } catch(error) {
+        amountCell.textContent = "—";
+        amountCell.className = "right";
+    }
+}
+
+function renderEvents() {
+    $("events").replaceChildren();
+
+    const openingRow = $("events").insertRow();
+    openingRow.id = "openingBalanceRow";
+    openingRow.className = "openingBalance";
+
+    cell(openingRow,"");
+    cell(openingRow,"Saldo iniziale");
+    cell(openingRow,"","right");
+    cell(openingRow,"");
+
+    renderOpeningBalance();
+    const sorted = events.map((e,i)=>({e,i}))
+        .filter(({e}) =>
+            e.date >= appliedAvailability.start &&
+            e.date <= appliedAvailability.end
+        )
+        .sort((a,b)=>a.e.date.localeCompare(b.e.date));
+    const hidden = events.length - sorted.length;
+
+    $("movementPeriodStatus").textContent =
+        sorted.length + " movimenti nel periodo" +
+        (hidden
+            ? " · " + hidden + " fuori periodo (conservati)"
+            : "");
+
+    for (const {e,i} of sorted) {
+        const row = $("events").insertRow();
+        cell(row,dateLabel(e.date));
+        cell(row,e.label);
+        cell(row,money(e.amount),"right "+(e.amount<0?"bad":"good"));
+        const button = document.createElement("button");
+        button.textContent = "Rimuovi";
+        button.className = "secondary";
+        button.onclick = () => {
+            cancelEdit();
+            events.splice(i,1);
+            renderEvents();
+            calculate();
+        };
+        const edit = document.createElement("button");
+        edit.textContent = "Modifica";
+        edit.className = "secondary";
+        edit.onclick = () => editMovement(i);
+
+        const actions = row.insertCell();
+        actions.append(edit, button);
+        actions.className = "movementActions";
+    }
+}
+
+function svgElement(name,attrs) {
+    const node = document.createElementNS("http://www.w3.org/2000/svg",name);
+    for(const [key,value] of Object.entries(attrs))
+        node.setAttribute(key,value);
+    return node;
+}
+
+function chart(days) {
+    const svg = $("chart");
+    svg.replaceChildren();
+    const min = Math.min(0,...days.map(d=>d.balance));
+    const max = Math.max(100,...days.map(d=>d.balance));
+    const x = i => 45 + i * 570 / Math.max(1,days.length-1);
+    const y = v => 20 + 160 * (max-v)/(max-min);
+    svg.append(svgElement("line",{
+        x1:45,x2:615,y1:y(0),y2:y(0),
+        stroke:"#b42318","stroke-dasharray":"5 5"
+    }));
+    svg.append(svgElement("polyline",{
+        points:days.map((d,i)=>x(i)+","+y(d.balance)).join(" "),
+        fill:"none",stroke:"#17665e","stroke-width":3
+    }));
+    days.forEach((d,i)=>{
+        const dot = svgElement("circle",{
+            cx:x(i),cy:y(d.balance),r:3,
+            fill:d.balance<0?"#b42318":"#17665e"
+        });
+        const title = svgElement("title",{});
+        title.textContent = dateLabel(d.date)+": "+money(d.balance);
+        dot.append(title);
+        svg.append(dot);
+    });
+    for(const i of new Set([0,Math.floor(days.length/2),days.length-1])){
+        const label = svgElement("text",{
+            x:x(i),y:210,"text-anchor":"middle",
+            "font-size":13,fill:"#64748b"
+        });
+        label.textContent = dateLabel(days[i].date).slice(0,5);
+        svg.append(label);
+    }
+}
+
+function calculate() {
+    renderOpeningBalance();
+    try {
+        const current = forecast(readData());
+        const r = totalView
+            ? forecastAccounts(captureAccounts())
+            : current;
+
+        $("totalNotice").textContent = totalView
+            ? "Disponibilità complessiva di tutti i conti"
+            : "Previsione: " + accounts[selectedAccount].name;
+
+        if(totalView && r.accountDeficits.length){
+            $("totalNotice").textContent +=
+                " — Attenzione: " +
+                r.accountDeficits.map(a=>
+                    a.name + " in deficit dal " + dateLabel(a.date)
+                ).join("; ");
+        }
+        lastResult = r;
+        const daily = appliedAvailability.daily;
+        $("budgetSlider").disabled = totalView;
+        $("budgetSlider").max =
+            Math.max(3000,daily,current.sustainableDaily*2)/100;
+        $("budgetSlider").value = daily/100;
+        $("final").textContent = money(r.final);
+        $("final").className = r.final<0?"bad":"good";
+        $("minimum").textContent = money(r.minimum);
+        $("minimum").className = r.minimum<0?"bad":"good";
+        $("minimumDate").textContent = dateLabel(r.minimumDate);
+        $("sustainable").textContent =
+            totalView ? "Per singolo conto" :
+            r.baselineFeasible ? money(r.sustainableDaily)+"/gg" : "Non disponibile";
+        $("required").textContent = money(r.requiredLiquidity);
+        $("message").textContent = r.firstDeficit
+            ? "Attenzione: soldi insufficienti dal "+dateLabel(r.firstDeficit)+"."
+            : "Puoi affrontare tutte le spese previste nello scenario.";
+        $("message").className = "notice "+(r.firstDeficit?"bad":"good");
+        $("useBudget").disabled = totalView || !r.baselineFeasible;
+        $("calendar").replaceChildren();
+        for(const day of r.days){
+            const row = $("calendar").insertRow();
+            const date = new Date(day.date);
+            const weekday = new Intl.DateTimeFormat("it-IT", {
+                weekday:"long",
+                timeZone:"UTC"
+            }).format(date).replace(/^./, c => c.toUpperCase());
+
+            const isToday = day.date === iso(new Date());
+            const isWeekend = [0,6].includes(date.getUTCDay());
+
+            row.classList.toggle("calendarToday", isToday);
+            row.classList.toggle("calendarWeekend", isWeekend);
+
+            const weekdayCell = cell(row,weekday,"calendarWeekday");
+            cell(row,dateLabel(day.date),"calendarDate");
+
+            if(isToday){
+                const badge = document.createElement("span");
+                badge.className = "todayBadge";
+                badge.textContent = "OGGI";
+                weekdayCell.append(badge);
+                row.setAttribute("aria-current","date");
+            }
+            cell(row,money(day.balance),"right "+(day.balance<0?"bad":"good"));
+        }
+        chart(r.days);
+        renderDailyDetails();
+    } catch(error) {
+        lastResult = null;
+        $("dailyDetails").hidden = true;
+        $("budgetSlider").disabled = true;
+        for(const id of ["final","minimum","sustainable","required"])
+            $(id).textContent = "—";
+        $("minimumDate").textContent = "";
+        $("calendar").replaceChildren();
+        $("chart").replaceChildren();
+        $("useBudget").disabled = true;
+        $("message").textContent = error.message;
+        $("message").className = "notice bad";
+    }
+}
+
+for(const id of availabilityFields)
+    $(id).addEventListener("input",refreshAvailabilityStatus);
+
+$("movementForm").onsubmit = e => {
+    e.preventDefault();
+    try {
+        const amount = parseMoney($("eventAmount").value);
+        if(amount<=0) throw new Error("Inserisci un importo positivo.");
+        const event = {
+            date:$("eventDate").value,
+            label:$("eventLabel").value.trim(),
+            amount:$("eventType").value==="expense"?-amount:amount
+        };
+        const next = events.slice();
+
+        if(editingIndex === null)
+            next.push(event);
+        else
+            next[editingIndex] = event;
+
+        forecast({...readData(),events:next});
+        events = next;
+        cancelEdit();
+        renderEvents();
+        calculate();
+    } catch(error){alert(error.message);}
+};
+
+$("useBudget").onclick = () => {
+    if(!totalView && lastResult && lastResult.baselineFeasible){
+        setBudget(lastResult.sustainableDaily);
+    }
+};
+
+function status(message){
+    $("storageStatus").textContent = message;
+}
+
+$("save").onclick = () => {
+    try {
+        const data = readWorkspace();
+        localStorage.setItem(KEY,JSON.stringify(data));
+        status("Dati salvati sul computer.");
+    } catch(error){
+        status("Salvataggio non riuscito. Usa Esporta JSON. "+error.message);
+    }
+};
+
+$("restore").onclick = () => {
+    try {
+        const text = localStorage.getItem(KEY);
+        if(!text){status("Nessun dato salvato.");return;}
+        if(confirm("Vuoi abbandonare le modifiche non salvate?")){
+            loadWorkspace(JSON.parse(text));
+            status("Dati salvati ripristinati.");
+        }
+    } catch(error){status(error.message);}
+};
+
+$("download").onclick = () => {
+    try {
+        const data = readWorkspace();
+        const blob = new Blob(
+            [JSON.stringify(data,null,2)],
+            {type:"application/json"}
+        );
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = "CashFlow-"+iso(new Date())+".json";
+        link.click();
+        setTimeout(()=>URL.revokeObjectURL(url),1000);
+        status("Copia JSON preparata.");
+    } catch(error){status(error.message);}
+};
+
+
+function parseCSVRows(text, separator) {
+    const rows = [];
+    let row = [], field = "", quoted = false, closed = false;
+
+    for(let i=0; i<text.length; i++){
+        const c = text[i];
+
+        if(quoted){
+            if(c === '"'){
+                if(text[i+1] === '"'){
+                    field += '"';
+                    i++;
+                } else {
+                    quoted = false;
+                    closed = true;
+                }
+            } else field += c;
+        } else if(c === separator){
+            row.push(field);
+            field = "";
+            closed = false;
+        } else if(c === "\n" || c === "\r"){
+            if(c === "\r" && text[i+1] === "\n") i++;
+            row.push(field);
+            if(row.some(v=>v.trim())) rows.push(row);
+            row = [];
+            field = "";
+            closed = false;
+        } else if(c === '"' && field === "" && !closed){
+            quoted = true;
+        } else {
+            if(closed || c === '"')
+                throw new Error("CSV non valido");
+            field += c;
+        }
+    }
+
+    if(quoted) throw new Error("Virgolette CSV non chiuse");
+
+    row.push(field);
+    if(row.some(v=>v.trim())) rows.push(row);
+
+    return rows;
+}
+
+function csvDate(value){
+    const text = value.trim();
+    const match = text.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+    const date = match
+        ? match[3]+"-"+match[2].padStart(2,"0")+"-"+match[1].padStart(2,"0")
+        : text;
+    dateValue(date);
+    return date;
+}
+
+
+function normalizeHeader(value){
+    return value.normalize("NFD")
+        .replace(/[\u0300-\u036f]/g,"")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g," ")
+        .trim();
+}
+
+function smartMoney(value){
+    let text = value.trim()
+        .replace(/[−–]/g,"-")
+        .replace(/EUR/gi,"")
+        .replace(/€|\s/g,"")
+        .replace(/^\+/,"");
+
+    if(!text)
+        throw new Error("Importo mancante");
+
+    if(/^-?\d{1,3}(\.\d{3})+,\d{1,2}$/.test(text))
+        text = text.replace(/\./g,"");
+    else if(/^-?\d{1,3}(,\d{3})+\.\d{1,2}$/.test(text))
+        text = text.replace(/,/g,"");
+
+    return parseMoney(text);
+}
+
+function smartDate(value){
+    let text = value.trim();
+
+    const match = text.match(
+        /^(\d{1,2})[./-](\d{1,2})[./-](\d{4})$/
+    );
+
+    if(match)
+        text = match[3]+"-"+
+            match[2].padStart(2,"0")+"-"+
+            match[1].padStart(2,"0");
+
+    dateValue(text);
+    return text;
+}
+
+function readSmartTable(text){
+    text = text.replace(/^\uFEFF/,"").trim();
+
+    const fenced = text.match(
+        /^```[a-z]*\s*\n([\s\S]*?)\n```$/i
+    );
+
+    if(fenced) text = fenced[1].trim();
+
+    const lines = text.split(/\r?\n/)
+        .filter(line => line.trim());
+
+    if(lines.length >= 2 &&
+       lines[0].includes("|") &&
+       /^[\s|:-]+$/.test(lines[1]) &&
+       lines[1].includes("-")){
+
+        const rows = lines.filter((_,i)=>i!==1)
+            .map(line => line.trim()
+                .replace(/^\|/,"")
+                .replace(/\|$/,"")
+                .split("|")
+                .map(v=>v.trim()));
+
+        return {format:"Markdown",rows};
+    }
+
+    const candidates = [];
+
+    for(const [separator,format] of [
+        ["\t","TSV"],
+        [";","CSV (;)"],
+        [",","CSV (,)"]
+    ]){
+        try {
+            const rows = parseCSVRows(text,separator);
+
+            if(rows.length &&
+               rows[0].length >= 3 &&
+               rows.every(row=>row.length===rows[0].length))
+                candidates.push({format,rows});
+        } catch(error){}
+    }
+
+    if(!candidates.length)
+        throw new Error(
+            "Tabella non riconosciuta. Copia anche le intestazioni."
+        );
+
+    candidates.sort(
+        (a,b)=>b.rows[0].length-a.rows[0].length
+    );
+
+    return candidates[0];
+}
+
+function detectSmartColumns(headers){
+    const normalized = headers.map(normalizeHeader);
+
+    const aliases = {
+        date:[
+            "data","date","scadenza","data movimento",
+            "data operazione","data pagamento"
+        ],
+        label:[
+            "descrizione","description","label","attivita",
+            "causale","movimento","operazione","voce"
+        ],
+        amount:[
+            "importo","amount","importo eur","importo euro",
+            "valore","somma"
+        ],
+        state:[
+            "stato","status","note"
+        ]
+    };
+
+    return Object.fromEntries(
+        Object.entries(aliases).map(([key,names])=>[
+            key,normalized.findIndex(v=>names.includes(v))
+        ])
+    );
+}
+
+function parseSmartMovements(rows,columns){
+    const required = [
+        columns.date,columns.label,columns.amount
+    ];
+
+    if(required.some(i=>i<0 || i>=rows[0].length) ||
+       new Set(required).size!==3)
+        throw new Error(
+            "Associare Data, Descrizione e Importo."
+        );
+
+    const events = [];
+    let skipped = 0;
+
+    for(let i=1;i<rows.length;i++){
+        const row = rows[i];
+
+        if(row.length!==rows[0].length)
+            throw new Error("Riga "+(i+1)+": colonne non valide");
+
+        if(!row[columns.amount].trim()){
+            skipped++;
+            continue;
+        }
+
+        try {
+            let label = row[columns.label].trim();
+
+            if(!label)
+                throw new Error("Descrizione mancante");
+
+            if(columns.state>=0 &&
+               !required.includes(columns.state) &&
+               row[columns.state]?.trim())
+                label += " - "+row[columns.state].trim();
+
+            events.push({
+                date:smartDate(row[columns.date]),
+                label,
+                amount:smartMoney(row[columns.amount])
+            });
+
+        } catch(error){
+            throw new Error(
+                "Riga "+(i+1)+": "+error.message
+            );
+        }
+    }
+
+    return {events,skipped};
+}
+
+function parseCSV(text){
+    const table = readSmartTable(text);
+    const columns = detectSmartColumns(table.rows[0]);
+
+    return parseSmartMovements(
+        table.rows,columns
+    ).events;
+}
+
+function csvField(value){
+    return '"'+String(value).replace(/"/g,'""')+'"';
+}
+
+function csvSafeLabel(value){
+    return /^[\s]*[=+\-@]|^[\t\r\n]/.test(value)
+        ? "'"+value
+        : value;
+}
+
+function exportCSV(data){
+    forecast(data);
+
+    return "\uFEFF"+[
+        "Data;Descrizione;Importo",
+        ...data.events.map(e=>[
+            csvField(dateLabel(e.date)),
+            csvField(csvSafeLabel(e.label)),
+            csvField(euroInput(e.amount))
+        ].join(";"))
+    ].join("\r\n");
+}
+
+$("downloadCSV").onclick = () => {
+    try {
+        requireAppliedAvailability();
+        const data = readData();
+        const blob = new Blob(
+            [exportCSV(data)],
+            {type:"text/csv;charset=utf-8"}
+        );
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = "CashFlow-"+iso(new Date())+".csv";
+        link.click();
+        setTimeout(()=>URL.revokeObjectURL(url),1000);
+        status("Movimenti del conto selezionato esportati.");
+    } catch(error){status(error.message);}
+};
+
+$("upload").onclick = () => $("file").click();
+
+
+
+
+let smartImportSession = null;
+
+const smartFields = {
+    date:"smartDateColumn",
+    label:"smartLabelColumn",
+    amount:"smartAmountColumn",
+    state:"smartStateColumn"
+};
+
+function smartSelectedColumns(){
+    return Object.fromEntries(
+        Object.entries(smartFields).map(([key,id]) =>
+            [key, Number($(id).value)]
+        )
+    );
+}
+
+function refreshSmartPreview(){
+    const preview = $("smartImportPreview");
+    const summary = $("smartImportSummary");
+    const confirmButton = $("smartImportConfirm");
+
+    preview.replaceChildren();
+    confirmButton.disabled = true;
+
+    if(!smartImportSession) return;
+
+    smartImportSession.events = null;
+
+    try {
+        const {events: imported, skipped} =
+            parseSmartMovements(
+                smartImportSession.table.rows,
+                smartSelectedColumns()
+            );
+
+        if(!imported.length)
+            throw new Error("Nessun movimento finanziario riconosciuto.");
+
+        const current = readData();
+
+        forecast({
+            ...current,
+            events:[...events,...imported]
+        });
+
+        const net = imported.reduce(
+            (sum,e) => add(sum,e.amount),0
+        );
+
+        const outside = imported.filter(e =>
+            e.date < current.start ||
+            e.date > current.end
+        ).length;
+
+        for(const e of imported.slice(0,100)){
+            const row = preview.insertRow();
+
+            cell(row,dateLabel(e.date));
+            cell(row,e.label);
+            cell(
+                row,money(e.amount),
+                "right "+(e.amount<0?"bad":"good")
+            );
+        }
+
+        summary.textContent =
+            imported.length + " movimenti riconosciuti" +
+            " · " + skipped + " righe senza importo escluse" +
+            " · Totale netto: " + money(net) +
+            (outside
+                ? " · " + outside + " fuori periodo (conservati)"
+                : "") +
+            (imported.length>100
+                ? " · Anteprima limitata ai primi 100"
+                : "");
+
+        summary.className = "notice good";
+        smartImportSession.events = imported;
+        confirmButton.disabled = false;
+
+    } catch(error){
+        summary.textContent = error.message;
+        summary.className = "notice bad";
+    }
+}
+
+function openSmartImport(text){
+    const table = readSmartTable(text);
+    const headers = table.rows[0];
+    const detected = detectSmartColumns(headers);
+
+    smartImportSession = {
+        table,
+        account:selectedAccount,
+        events:null
+    };
+
+    for(const [key,id] of Object.entries(smartFields)){
+        const select = $(id);
+
+        select.replaceChildren(
+            new Option(
+                key==="state" ? "Nessuna" : "Seleziona colonna",
+                "-1"
+            )
+        );
+
+        headers.forEach((header,index)=>{
+            select.append(
+                new Option(
+                    header || "Colonna "+(index+1),
+                    String(index)
+                )
+            );
+        });
+
+        select.value = String(detected[key] ?? -1);
+    }
+
+    $("smartImportSource").textContent =
+        "Formato: "+table.format+
+        " · Conto: "+accounts[selectedAccount].name;
+
+    refreshSmartPreview();
+    $("smartImportDialog").showModal();
+}
+
+for(const id of Object.values(smartFields))
+    $(id).onchange = refreshSmartPreview;
+
+$("smartImportConfirm").onclick = () => {
+    try {
+        requireAppliedAvailability();
+
+        if(!smartImportSession ||
+           smartImportSession.account !== selectedAccount)
+            throw new Error("Conto di destinazione cambiato.");
+
+        refreshSmartPreview();
+
+        const imported = smartImportSession.events;
+
+        if(!imported || !imported.length)
+            throw new Error("Importazione non valida.");
+
+        const next = [...events,...imported];
+
+        forecast({...readData(),events:next});
+
+        cancelEdit();
+        events = next;
+
+        renderEvents();
+        calculate();
+
+        $("smartImportDialog").close();
+
+        status(
+            imported.length+
+            " movimenti importati. Premi Salva per conservarli."
+        );
+
+    } catch(error){
+        $("smartImportSummary").textContent = error.message;
+        $("smartImportSummary").className = "notice bad";
+    }
+};
+
+$("smartImportCancel").onclick = () =>
+    $("smartImportDialog").close();
+
+$("smartImportDialog").onclose = () => {
+    smartImportSession = null;
+};
+
+function importText(rawText){
+    requireAppliedAvailability();
+
+    if(rawText.length > 5000000)
+        throw new Error("Dati troppo grandi.");
+
+    let text = rawText.replace(/^\uFEFF/,"").trim();
+
+    const fenced = text.match(
+        /^```[a-z]*[ \t]*\r?\n([\s\S]*?)\r?\n```$/i
+    );
+
+    if(fenced)
+        text = fenced[1].trim();
+
+    if(!text)
+        throw new Error("Nessun dato da importare.");
+
+    if(/^[{\[]/.test(text)){
+        const data = JSON.parse(text);
+
+        if(confirm("Vuoi sostituire tutti i dati visualizzati?")){
+            loadWorkspace(data);
+            status("JSON importato. Premi Salva per conservarlo.");
+        }
+    } else {
+        openSmartImport(text);
+    }
+}
+
+$("file").onchange = async () => {
+    try {
+        const file = $("file").files[0];
+        if(!file) return;
+        if(file.size > 5000000)
+            throw new Error("File troppo grande.");
+
+        importText(await file.text());
+    } catch(error){
+        status("Importazione non riuscita: "+error.message);
+        alert("Importazione non riuscita: "+error.message);
+    } finally {
+        $("file").value = "";
+    }
+};
+
+document.addEventListener("paste", event => {
+    const target = event.target;
+
+    if(target instanceof Element &&
+       (target.closest("input,textarea,select") ||
+        target.isContentEditable))
+        return;
+
+    const text = event.clipboardData?.getData("text/plain");
+    if(!text?.trim()) return;
+
+    event.preventDefault();
+
+    try {
+        importText(text);
+    } catch(error){
+        status("Importazione non riuscita: "+error.message);
+        alert("Importazione non riuscita: "+error.message);
+    }
+});
+
+
+loadWorkspace({
+    version:1,
+    start:iso(today),
+    end:iso(new Date(today.getFullYear(),today.getMonth()+1,0)),
+    initial:0,daily:0,events:[]
+});
+
+try {
+    const saved = localStorage.getItem(KEY);
+    if(saved){
+        loadWorkspace(JSON.parse(saved));
+        status("Dati salvati caricati.");
+    } else {
+        status("Inserisci i tuoi dati per cominciare.");
+    }
+} catch(error){
+    status("Archivio locale non disponibile o non valido. Usa i file JSON.");
+}
+</script>
+</body>
+</html>

@@ -44,10 +44,9 @@ export function validate(data) {
     }
 
     for (const event of data.events) {
-        const date = dateValue(event.date);
+        dateValue(event.date);
 
-        if (date < start || date > end ||
-            typeof event.label !== "string" ||
+        if (typeof event.label !== "string" ||
             !event.label.trim()) {
             throw new TypeError("Movimento non valido");
         }
@@ -64,6 +63,9 @@ export function forecast(data) {
     const movements = new Map();
 
     for (const event of data.events) {
+        if (event.date < data.start || event.date > data.end)
+            continue;
+
         movements.set(
             event.date,
             add(movements.get(event.date) ?? 0, event.amount)

@@ -7,7 +7,7 @@ Personal & Family Cash Flow Simulator
 ## Stato
 
 - Fondazione: 2026-12-05
-- Versione: 0.2 — Papa's Edition
+- Versione: 0.3 — KISS Edition
 - Fase: FIELD VALIDATION
 - Dipendenze applicative esterne: zero
 - Infrastruttura: nessuna
@@ -28,7 +28,7 @@ eventuali difficoltà finanziarie.
 
 ## Utilizzo
 
-Aprire CashFlow-0.2.html nel browser.
+Aprire CashFlow-0.3.html nel browser.
 
 - Gestione di più conti.
 - Previsione individuale e consolidata.
@@ -45,7 +45,7 @@ Conservare sempre un backup JSON.
 - core/: motore matematico canonico e test.
 - CashFlow.template.html: sorgente dell'interfaccia.
 - build.py: generazione dell'applicazione autonoma.
-- CashFlow-0.2.html: applicazione distribuibile.
+- CashFlow-0.3.html: applicazione distribuibile.
 - CashFlow.html: Christmas Edition 0.1 preservata.
 
 Test:
@@ -73,3 +73,20 @@ Non introdurre dati finanziari personali nel repository.
 ## Principio operativo
 
 KEEP IT SIMPLER!
+
+
+## KISS Edition 0.3
+
+- Identità visiva GiadaWare.
+- Calendario con giorni della settimana e giornata corrente.
+- Aggiornamento esplicito della disponibilità.
+- Periodo previsionale dinamico e non distruttivo.
+- Dettaglio giornaliero interattivo dal grafico.
+- Smart Import con associazione colonne e anteprima.
+- Supporto JSON, CSV, TSV e Markdown.
+- Importazione da clipboard.
+- Funzionamento offline, senza dipendenze esterne.
+
+Le versioni precedenti sono conservate:
+- CashFlow.html — Christmas Edition 0.1.
+- CashFlow-0.2.html — Papa's Edition 0.2.

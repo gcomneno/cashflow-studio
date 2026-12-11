@@ -717,7 +717,12 @@ function calculate() {
         $("calendar").replaceChildren();
         for(const day of r.days){
             const row = $("calendar").insertRow();
-            cell(row,dateLabel(day.date));
+            cell(row, new Intl.DateTimeFormat("it-IT", {
+                weekday:"long",
+                timeZone:"UTC"
+            }).format(new Date(day.date))
+                .replace(/^./, c => c.toUpperCase())
+                + " " + dateLabel(day.date));
             cell(row,money(day.balance),"right "+(day.balance<0?"bad":"good"));
         }
         chart(r.days);

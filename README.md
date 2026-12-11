@@ -1,29 +1,21 @@
 # GiadaWare — CashFlow Studio
 
-*Personal & Family Cash Flow Simulator*
+Personal & Family Cash Flow Simulator
 
-**Non limitarti a sapere dove sono finiti i tuoi soldi.
-Scopri fin dove possono portarti.**
+**Born from real life. Built for real life.**
 
-*Born from real life. Built for real life.*
+## Stato
 
-## Identità
-
-- Codename: CASHFLOW
 - Fondazione: 2026-12-05
-- Maturità: Concept 0.1
-- Stato: ACTIVE — EXPERIMENTAL
-- Nome commerciale: provvisorio
+- Versione: 0.2 — Papa's Edition
+- Fase: FIELD VALIDATION
+- Dipendenze applicative esterne: zero
+- Infrastruttura: nessuna
 
 ## Missione
 
-Realizzare un simulatore previsionale della liquidità
-personale e familiare, nato dall'esperienza Life with AI.
-
-Rispondere alla domanda:
-
-Con i soldi che ho oggi e le scadenze che mi aspettano,
-come arrivo alla fine del mese?
+Comprendere la propria liquidità futura e anticipare
+eventuali difficoltà finanziarie.
 
 ## I sei comandamenti
 
@@ -34,78 +26,50 @@ come arrivo alla fine del mese?
 5. Comprendere il proprio futuro economico con un colpo d'occhio.
 6. Ogni nuova funzionalità deve guadagnarsi il diritto di esistere.
 
-## Ambienti
+## Utilizzo
 
-- Life with AI: utilizzo quotidiano e validazione sul campo.
-- LAB-CASHFLOW: sperimentazione e sviluppo del prodotto.
+Aprire CashFlow-0.2.html nel browser.
 
-I dati finanziari personali non devono essere trasferiti
-nel laboratorio. Utilizzare dataset sintetici.
+- Gestione di più conti.
+- Previsione individuale e consolidata.
+- Budget giornaliero e grafico interattivo.
+- Modifica dei movimenti.
+- Importazione JSON V1/V2 e CSV.
+- Esportazione JSON e CSV.
+- Salvataggio locale esplicito.
 
-## Perimetro MVP
+Conservare sempre un backup JSON.
 
-- Motore previsionale deterministico.
-- Aritmetica intera in centesimi.
-- Calendario finanziario.
-- Simulazione what-if.
-- Budget quotidiano adattivo.
-- Persistenza locale.
-- Importazione ed esportazione JSON/CSV.
+## Sviluppo
 
-## Esclusioni iniziali
+- core/: motore matematico canonico e test.
+- CashFlow.template.html: sorgente dell'interfaccia.
+- build.py: generazione dell'applicazione autonoma.
+- CashFlow-0.2.html: applicazione distribuibile.
+- CashFlow.html: Christmas Edition 0.1 preservata.
 
-- Connessioni bancarie.
-- Registrazione obbligatoria.
-- Backend e infrastrutture cloud.
-- Abbonamenti.
-- Microservizi.
-- AI responsabile dei calcoli finanziari.
+Test:
 
-## Architettura candidata
+    node --test core/*.test.mjs
 
-- React e TypeScript.
-- Scenario Engine.
-- CashFlow Core.
-- IndexedDB.
+Generazione:
 
-Lo stack non costituisce ancora una decisione definitiva.
+    python3 build.py
 
-## Esperimenti candidati
+Verifica della riproducibilità:
 
-- EXP-001: validazione del simulatore interattivo.
-- EXP-002: concorrenza e differenziazione.
-- EXP-003: motore matematico deterministico.
-- EXP-004: prototipo applicativo autonomo.
-- EXP-005: utilizzo quotidiano.
-- EXP-006: validazione con utenti esterni.
-- EXP-007: validazione commerciale.
+    python3 build.py --check
 
-La sequenza non costituisce una roadmap vincolante.
+## Validazione
 
-## Criteri di successo
+- 22 test automatici del motore superati.
+- Collaudo funzionale nel browser superato.
+- Previsioni basate sui saldi a fine giornata.
+- Compatibilità con il foglio effettivo di papà da verificare.
+- Validazione commerciale ancora aperta.
 
-- G01: comprensibilità immediata.
-- G02: correttezza matematica.
-- G03: prevenzione delle crisi di liquidità.
-- G04: indipendenza degli scenari.
-- G05: privacy.
-- G06: utilità ripetuta.
-- G07: disponibilità a pagare.
-
-## Stato iniziale
-
-- Esigenza reale: ACQUISITA
-- Utilità personale preliminare: ACQUISITA
-- Prototipo in chat: DISPONIBILE
-- Correttezza formale del motore: NON VERIFICATA
-- Concorrenza: DA ANALIZZARE
-- Disponibilità del nome: DA VERIFICARE
-- Validazione commerciale: PENDING
-- Costo infrastrutturale previsto: zero
-- Repository: NON INIZIALIZZATO
+Non introdurre dati finanziari personali nel repository.
 
 ## Principio operativo
 
-Piccolo. Funzionante. Utile. Possibilmente vendibile.
-
-Non trasformare questo laboratorio in un progetto infinito.
+KEEP IT SIMPLER!

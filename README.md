@@ -34,7 +34,7 @@ Aprire CashFlow-0.3.html nel browser.
 - Previsione individuale e consolidata.
 - Budget giornaliero e grafico interattivo.
 - Modifica dei movimenti.
-- Importazione JSON V1/V2 e CSV.
+- Importazione JSON V1/V2, CSV, TSV e Markdown.
 - Esportazione JSON e CSV.
 - Salvataggio locale esplicito.
 
@@ -62,10 +62,9 @@ Verifica della riproducibilità:
 
 ## Validazione
 
-- 22 test automatici del motore superati.
+- 23 test automatici del motore superati.
 - Collaudo funzionale nel browser superato.
 - Previsioni basate sui saldi a fine giornata.
-- Compatibilità con il foglio effettivo di papà da verificare.
 - Validazione commerciale ancora aperta.
 
 Non introdurre dati finanziari personali nel repository.
@@ -90,3 +89,15 @@ KEEP IT SIMPLER!
 Le versioni precedenti sono conservate:
 - CashFlow.html — Christmas Edition 0.1.
 - CashFlow-0.2.html — Papa's Edition 0.2.
+
+
+## Download
+
+https://github.com/gcomneno/cashflow-studio/releases
+
+## Licenza
+
+MIT — Copyright 2026 Giancarlo Cicellyn Comneno.
+
+CashFlow Studio è uno strumento di simulazione sperimentale.
+Non sostituisce la contabilità o la consulenza finanziaria professionale.

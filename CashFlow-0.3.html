@@ -506,7 +506,7 @@ Mostra tutti i conti</button>
 aria-label="Andamento della disponibilità giornaliera"></svg>
 <div id="dailyDetails" hidden aria-live="polite"></div>
 <label for="budgetSlider">Prova a cambiare la spesa quotidiana</label>
-<input id="budgetSlider" type="range" min="0" max="100" step="0.01" value="0">
+<input id="budgetSlider" type="range" min="0" max="10000" step="1" value="0">
 <small>Muovi il cursore oppure trascina verticalmente un punto del grafico.</small>
 <div class="actions">
 <button id="useBudget">Usa il budget sostenibile</button>
@@ -795,10 +795,27 @@ function forecastAccounts(accounts) {
 
 const $ = id => document.getElementById(id);
 const KEY = "giadaware.cashflow.v2";
-const money = v => (v / 100).toLocaleString("it-IT", {
-    style:"currency",currency:"EUR"
-});
-const euroInput = v => (v / 100).toFixed(2).replace(".",",");
+// BigInt is transient presentation data; documents and engine inputs stay Numbers.
+function exactCents(value) {
+    if(typeof value === "bigint") return value;
+    if(!Number.isSafeInteger(value))
+        throw new TypeError("Importo non valido in centesimi");
+    return BigInt(value);
+}
+
+function euroInput(value) {
+    const cents = exactCents(value);
+    const negative = cents < 0n || Object.is(value,-0);
+    const amount = cents < 0n ? -cents : cents;
+    return (negative ? "-" : "") + (amount / 100n) + "," +
+        String(amount % 100n).padStart(2,"0");
+}
+
+function money(value) {
+    const [whole,fraction] = euroInput(value).split(",");
+    return whole.replace(/\B(?=(\d{3})+(?!\d))/g,".") +
+        "," + fraction + "\u00a0€";
+}
 const dateLabel = d => d.split("-").reverse().join("/");
 const iso = d => [
     d.getFullYear(),
@@ -977,6 +994,18 @@ let drag = null;
 let selectedDay = null;
 let chartPress = null;
 
+function dailyDetailAmounts(data,date,balance) {
+    const movements = data.flatMap(a =>
+        a.events.filter(e => e.date === date)
+    );
+    const daily = data.reduce((sum,a) => sum + exactCents(a.daily),0n);
+    const net = movements.reduce((sum,e) => sum + exactCents(e.amount),0n);
+    return {
+        movements,daily,net,
+        opening:exactCents(balance) - net + daily
+    };
+}
+
 function renderDailyDetails(){
     const panel = $("dailyDetails");
     panel.replaceChildren();
@@ -1003,12 +1032,9 @@ function renderDailyDetails(){
         ? captureAccounts().map(a => a.data)
         : [readData()];
 
-    const movements = data.flatMap(a =>
-        a.events.filter(e => e.date === selectedDay)
+    const {movements,daily,opening} = dailyDetailAmounts(
+        data,selectedDay,day.balance
     );
-
-    const daily = data.reduce((sum,a) => sum + a.daily,0);
-    const net = movements.reduce((sum,e) => sum + e.amount,0);
 
     function detailRow(label, amount, css=""){
         const row = document.createElement("div");
@@ -1027,7 +1053,7 @@ function renderDailyDetails(){
 
     detailRow(
         "Disponibilità precedente",
-        day.balance - net + daily
+        opening
     );
 
     for(const movement of movements)
@@ -1055,7 +1081,24 @@ function setBudget(cents) {
 }
 
 $("budgetSlider").oninput = () =>
-    setBudget(parseMoney($("budgetSlider").value));
+    setBudget(Number($("budgetSlider").value));
+
+function budgetSliderMaximum(daily,sustainable) {
+    const doubled = exactCents(sustainable) * 2n;
+    const limit = BigInt(Number.MAX_SAFE_INTEGER);
+    return Math.max(3000,daily,Number(doubled > limit ? limit : doubled));
+}
+
+function graphBudgetCents(daily,pixels,centsPerPixel) {
+    if(!Number.isSafeInteger(daily) || daily < 0) return null;
+    // Only graphical displacement is approximate. Round it before adding
+    // to the exact monetary state, and reject unsafe/non-finite displacements.
+    const delta = Math.round(pixels * centsPerPixel);
+    if(!Number.isSafeInteger(delta)) return null;
+    const next = BigInt(daily) + BigInt(delta);
+    if(next > BigInt(Number.MAX_SAFE_INTEGER)) return null;
+    return next < 0n ? 0 : Number(next);
+}
 
 $("chart").onpointerdown = e => {
     chartPress = null;
@@ -1095,6 +1138,7 @@ $("chart").onpointerdown = e => {
         Math.round(position*(days.length-1))));
     const min = Math.min(0,...days.map(d=>d.balance));
     const max = Math.max(100,...days.map(d=>d.balance));
+    // The range and scale describe SVG coordinates, not monetary state.
     drag = {
         pointer:e.pointerId,
         y:e.clientY,
@@ -1116,8 +1160,8 @@ $("chart").onpointermove = e => {
         if(!chartPress.moved) return;
     }
     if(!drag || drag.pointer !== e.pointerId) return;
-    setBudget(Math.round(
-        drag.daily+(e.clientY-drag.y)*drag.centsPerPixel
+    setBudget(graphBudgetCents(
+        drag.daily,e.clientY-drag.y,drag.centsPerPixel
     ));
 };
 
@@ -1390,9 +1434,9 @@ function calculate() {
         lastResult = r;
         const daily = appliedAvailability.daily;
         $("budgetSlider").disabled = totalView;
-        $("budgetSlider").max =
-            Math.max(3000,daily,current.sustainableDaily*2)/100;
-        $("budgetSlider").value = daily/100;
+        $("budgetSlider").max = budgetSliderMaximum(daily,current.sustainableDaily);
+        $("budgetSlider").value = daily;
+        $("budgetSlider").setAttribute("aria-valuetext",money(daily));
         $("final").textContent = money(r.final);
         $("final").className = r.final<0?"bad":"good";
         $("minimum").textContent = money(r.minimum);
@@ -1864,7 +1908,7 @@ function refreshSmartPreview(){
         });
 
         const net = imported.reduce(
-            (sum,e) => add(sum,e.amount),0
+            (sum,e) => sum + exactCents(e.amount),0n
         );
 
         const outside = imported.filter(e =>

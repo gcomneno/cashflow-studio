@@ -2,6 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
+__CSP_META__
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GiadaWare — CashFlow Studio</title>
 <style>
@@ -423,7 +424,7 @@ kbd {
 <div class="gw-brand">GiadaWare</div>
 <h1>CashFlow Studio</h1>
 <p>Quanto potrò spendere senza rimanere senza soldi?</p>
-<small>GiadaWare · KISS Edition 0.3</small>
+<small id="editionIdentity">GiadaWare · KISS Edition 0.3</small>
 <div class="gw-slogan">Non limitarti a sapere dove sono finiti i tuoi soldi. Scopri fin dove possono portarti.</div>
 </header>
 
@@ -527,8 +528,8 @@ aria-label="Andamento della disponibilità giornaliera"></svg>
 </section>
 
 <section id="storagePanel">
-<h2>4. Conserva i tuoi dati</h2>
-<p>Puoi cambiare importi e date per fare delle prove.
+<h2 id="storageHeading">4. Conserva i tuoi dati</h2>
+<p id="storageInstructions">Puoi cambiare importi e date per fare delle prove.
 I dati conservati non cambiano finché non premi Salva.</p>
 <div class="actions">
 <button id="save">Salva tutti i conti</button>
@@ -540,7 +541,7 @@ I dati conservati non cambiano finché non premi Salva.</p>
 <input id="file" type="file" accept=".json,.csv,application/json,text/csv,application/csv,text/plain,application/vnd.ms-excel" hidden>
 </div>
 <p id="storageStatus" class="notice" role="status"></p>
-<small>I dati rimangono sul computer.
+<small id="backupInstructions">I dati rimangono sul computer.
 Conserva una copia JSON in un posto sicuro.</small>
 </section>
 
@@ -604,11 +605,35 @@ Born from real life. Built for real life.
 
 <script>
 "use strict";
+// Fixed by assembly, validated before any application startup or API access.
+const CAPABILITIES = (() => {
+    const config = __EDITION_CONFIG__;
+    if(!config || Object.keys(config).length !== 3 ||
+       !((config.edition === "local" && config.plaintextStorage === true && config.plaintextExport === true) ||
+         (config.edition === "web" && config.plaintextStorage === false && config.plaintextExport === false)))
+        throw new Error("Configurazione edizione mancante o non valida.");
+    return Object.freeze(config);
+})();
+
 __CASHFLOW_CORE__
 
 __MULTI_ACCOUNT_CORE__
+
+__DOCUMENT_CORE__
 const $ = id => document.getElementById(id);
 const KEY = "giadaware.cashflow.v2";
+const WEB_MEMORY_NOTICE = "Il workspace finanziario è solo in memoria. Ricaricando o chiudendo la pagina puoi perdere il lavoro.";
+$("editionIdentity").textContent = "GiadaWare · KISS Edition 0.3 · " +
+    (CAPABILITIES.edition === "local" ? "Locale" : "Web sperimentale · non pronta per il rilascio");
+if(CAPABILITIES.edition === "web") {
+    for(const id of ["save", "restore", "download", "downloadCSV"]) {
+        $(id).disabled = true;
+        $(id).hidden = true;
+    }
+    $("storageHeading").textContent = "4. Dati della sessione";
+    $("storageInstructions").textContent = WEB_MEMORY_NOTICE;
+    $("backupInstructions").textContent = "Persistenza nel browser e download in chiaro JSON/CSV non disponibili in questa edizione. Esportazione cifrata non ancora implementata.";
+}
 // BigInt is transient presentation data; documents and engine inputs stay Numbers.
 function exactCents(value) {
     if(typeof value === "bigint") return value;
@@ -653,8 +678,26 @@ function parseMoney(value) {
 const today = new Date();
 let events = [];
 let editingIndex = null;
+let workspaceBlocked = false;
+
+function requireWorkspaceReady() {
+    if(workspaceBlocked)
+        throw new Error("Interfaccia non disponibile: ricarica la pagina prima di continuare.");
+}
+
+// Native date inputs accept positive years only; the pure contract accepts 0000.
+function nativeDateRepresentable(date) {
+    return !date.startsWith("0000-");
+}
+
+function movementEditable(event) {
+    // Single-line inputs strip CR/LF; maxlength must also be respected.
+    return nativeDateRepresentable(event.date) &&
+        event.label.length <= 200 && !/[\r\n]/.test(event.label);
+}
 
 function cancelEdit(){
+    requireWorkspaceReady();
     editingIndex = null;
     $("submitMovement").textContent = "Aggiungi movimento";
     $("cancelEdit").hidden = true;
@@ -663,7 +706,12 @@ function cancelEdit(){
 }
 
 function editMovement(index){
+    requireWorkspaceReady();
     const event = events[index];
+    if(!movementEditable(event)){
+        alert("Movimento conservato: data o descrizione non rappresentabile nei controlli di modifica (anno zero, ritorni a capo o più di 200 caratteri).");
+        return;
+    }
     editingIndex = index;
     $("eventDate").value = event.date;
     $("eventLabel").value = event.label;
@@ -713,16 +761,17 @@ function renderAccounts() {
         accounts.length + " conti disponibili";
 }
 
-function showAccount(index) {
+function showAccount(index, strict = false) {
     selectedAccount = index;
     totalView = false;
     $("toggleTotal").textContent = "Mostra tutti i conti";
     renderAccounts();
-    loadData(accounts[index].data);
+    loadData(accounts[index].data, strict);
 }
 
 function accountAction(action) {
     try {
+        requireWorkspaceReady();
         syncAccounts();
         action();
     } catch(error) {
@@ -784,24 +833,74 @@ function readWorkspace() {
 }
 
 function loadWorkspace(data) {
-    let next;
-    if(data.version===1){
-        forecast(data);
-        next = [{name:"Conto principale",data}];
-    } else if(data.version===2){
-        if(!Array.isArray(data.accounts) || !data.accounts.length)
-            throw new Error("Nessun conto disponibile");
-        next = data.accounts.map(a=>{
-            if(typeof a.name!=="string" || !a.name.trim())
-                throw new Error("Nome conto non valido");
-            return {name:a.name,data:validate(a.data)};
-        });
-        forecastAccounts(next);
-    } else {
-        throw new Error("Formato non supportato");
+    commitPreparedDocument(prepareDocument(data));
+}
+
+function prepareDocument(data) {
+    const prepared = normalizeDocument(data);
+    const {start,end} = prepared.accounts[0].data;
+    if(!nativeDateRepresentable(start) || !nativeDateRepresentable(end))
+        throw new Error("Periodo non rappresentabile: i controlli data non supportano l'anno zero (0000). Il workspace non è stato sostituito.");
+    return prepared;
+}
+
+// Accepts only a candidate returned by preparation. This boundary is also usable
+// by a future decrypted import. No storage writes belong to replacement.
+function commitPreparedDocument(prepared) {
+    requireWorkspaceReady();
+    const previous = {
+        accounts, events, selectedAccount, totalView, appliedAvailability,
+        editingIndex, selectedDay, lastResult, drag, chartPress, smartImportSession
+    };
+    const drafts = [
+        ...availabilityFields,"eventDate","eventLabel","eventAmount","eventType"
+    ].map(id => [id,$(id).value]);
+    const editText = $("submitMovement").textContent;
+    const editHidden = $("cancelEdit").hidden;
+    const importOpen = $("smartImportDialog").open;
+    const focused = document.activeElement;
+    const selection = focused && [focused.selectionStart,focused.selectionEnd];
+
+    function restoreModel() {
+        ({accounts, events, selectedAccount, totalView, appliedAvailability,
+          editingIndex, selectedDay, lastResult, drag, chartPress,
+          smartImportSession} = previous);
     }
-    accounts = next;
-    showAccount(0);
+    try {
+        accounts = prepared.accounts;
+        selectedDay = drag = chartPress = null;
+        showAccount(0, true);
+        smartImportSession = null;
+        if($("smartImportDialog").open) $("smartImportDialog").close();
+    } catch(error) {
+        restoreModel();
+        try {
+            for(const [id,value] of drafts) $(id).value = value;
+            $("submitMovement").textContent = editText;
+            $("cancelEdit").hidden = editHidden;
+            $("toggleTotal").textContent = totalView
+                ? "Mostra il conto selezionato" : "Mostra tutti i conti";
+            refreshAvailabilityStatus();
+            renderAccounts();
+            renderEvents(true);
+            calculate(true);
+            if(importOpen && !$("smartImportDialog").open)
+                $("smartImportDialog").showModal();
+            focused?.focus();
+            if(selection && typeof selection[0] === "number")
+                focused.setSelectionRange(...selection);
+        } catch(recoveryError) {
+            // The old model stays authoritative even if the DOM cannot recover.
+            restoreModel();
+            workspaceBlocked = true;
+            const message = "Sostituzione non riuscita. Modello precedente conservato; ripristino dell'interfaccia non riuscito. Operazioni bloccate: ricarica la pagina. " + recoveryError.message;
+            try { document.body.inert = true; } catch(ignore) {}
+            alert(message);
+            throw new Error(message);
+        }
+        restoreModel();
+        throw new Error("Sostituzione non riuscita; workspace precedente ripristinato. " + error.message);
+    }
 }
 let lastResult = null;
 let drag = null;
@@ -885,6 +984,7 @@ function renderDailyDetails(){
 }
 
 function setBudget(cents) {
+    requireWorkspaceReady();
     if(!Number.isSafeInteger(cents)) return;
     if(availabilityPending()) return;
 
@@ -1036,6 +1136,7 @@ function refreshAvailabilityStatus() {
 }
 
 function requireAppliedAvailability() {
+    requireWorkspaceReady();
     if(availabilityPending())
         throw new Error(
             "Premi Aggiorna disponibilità prima di continuare."
@@ -1044,6 +1145,7 @@ function requireAppliedAvailability() {
 
 function applyAvailability() {
     try {
+        requireWorkspaceReady();
         const draft = draftAvailability();
         const candidate = {
             version:1,
@@ -1075,6 +1177,7 @@ function applyAvailability() {
 $("applyAvailability").onclick = applyAvailability;
 
 function readData() {
+    requireWorkspaceReady();
     return {
         version:1,
         ...appliedAvailability,
@@ -1082,7 +1185,7 @@ function readData() {
     };
 }
 
-function loadData(data) {
+function loadData(data, strict = false) {
     forecast(data);
     cancelEdit();
     $("start").value = data.start;
@@ -1100,8 +1203,8 @@ function loadData(data) {
     events = data.events.map(e => ({
         date:e.date,label:e.label,amount:e.amount
     }));
-    renderEvents();
-    calculate();
+    renderEvents(strict);
+    calculate(strict);
 }
 
 function cell(row,text,className="") {
@@ -1111,7 +1214,7 @@ function cell(row,text,className="") {
     return td;
 }
 
-function renderOpeningBalance() {
+function renderOpeningBalance(strict = false) {
     const row = $("openingBalanceRow");
     if(!row) return;
 
@@ -1127,12 +1230,13 @@ function renderOpeningBalance() {
         amountCell.className = "right " +
             (amount < 0 ? "bad" : "good");
     } catch(error) {
+        if(strict) throw error;
         amountCell.textContent = "—";
         amountCell.className = "right";
     }
 }
 
-function renderEvents() {
+function renderEvents(strict = false) {
     $("events").replaceChildren();
 
     const openingRow = $("events").insertRow();
@@ -1144,7 +1248,7 @@ function renderEvents() {
     cell(openingRow,"","right");
     cell(openingRow,"");
 
-    renderOpeningBalance();
+    renderOpeningBalance(strict);
     const sorted = events.map((e,i)=>({e,i}))
         .filter(({e}) =>
             e.date >= appliedAvailability.start &&
@@ -1168,6 +1272,7 @@ function renderEvents() {
         button.textContent = "Rimuovi";
         button.className = "secondary";
         button.onclick = () => {
+            requireWorkspaceReady();
             cancelEdit();
             events.splice(i,1);
             renderEvents();
@@ -1226,8 +1331,9 @@ function chart(days) {
     }
 }
 
-function calculate() {
-    renderOpeningBalance();
+function calculate(strict = false) {
+    requireWorkspaceReady();
+    renderOpeningBalance(strict);
     try {
         const current = forecast(readData());
         const r = totalView
@@ -1295,6 +1401,7 @@ function calculate() {
         chart(r.days);
         renderDailyDetails();
     } catch(error) {
+        if(strict) throw error;
         lastResult = null;
         $("dailyDetails").hidden = true;
         $("budgetSlider").disabled = true;
@@ -1315,11 +1422,13 @@ for(const id of availabilityFields)
 $("movementForm").onsubmit = e => {
     e.preventDefault();
     try {
+        requireWorkspaceReady();
         const amount = parseMoney($("eventAmount").value);
         if(amount<=0) throw new Error("Inserisci un importo positivo.");
         const event = {
             date:$("eventDate").value,
-            label:$("eventLabel").value.trim(),
+            label:editingIndex === null
+                ? $("eventLabel").value.trim() : $("eventLabel").value,
             amount:$("eventType").value==="expense"?-amount:amount
         };
         const next = events.slice();
@@ -1348,9 +1457,10 @@ function status(message){
 }
 
 $("save").onclick = () => {
+    if(!CAPABILITIES.plaintextStorage) { status(WEB_MEMORY_NOTICE); return; }
     try {
         const data = readWorkspace();
-        localStorage.setItem(KEY,JSON.stringify(data));
+        localStorage.setItem(KEY,serializeDocument(data));
         status("Dati salvati sul computer.");
     } catch(error){
         status("Salvataggio non riuscito. Usa Esporta JSON. "+error.message);
@@ -1358,21 +1468,24 @@ $("save").onclick = () => {
 };
 
 $("restore").onclick = () => {
+    if(!CAPABILITIES.plaintextStorage) { status(WEB_MEMORY_NOTICE); return; }
     try {
         const text = localStorage.getItem(KEY);
         if(!text){status("Nessun dato salvato.");return;}
+        const prepared = prepareDocument(parseDocument(text, {textLimit:null}));
         if(confirm("Vuoi abbandonare le modifiche non salvate?")){
-            loadWorkspace(JSON.parse(text));
+            commitPreparedDocument(prepared);
             status("Dati salvati ripristinati.");
         }
     } catch(error){status(error.message);}
 };
 
 $("download").onclick = () => {
+    if(!CAPABILITIES.plaintextExport) { status("Download in chiaro non disponibile. Esportazione cifrata non ancora implementata."); return; }
     try {
         const data = readWorkspace();
         const blob = new Blob(
-            [JSON.stringify(data,null,2)],
+            [serializeDocument(data)],
             {type:"application/json"}
         );
         const url = URL.createObjectURL(blob);
@@ -1653,6 +1766,7 @@ function exportCSV(data){
 }
 
 $("downloadCSV").onclick = () => {
+    if(!CAPABILITIES.plaintextExport) { status("Download in chiaro non disponibile. Esportazione cifrata non ancora implementata."); return; }
     try {
         requireAppliedAvailability();
         const data = readData();
@@ -1835,7 +1949,8 @@ $("smartImportConfirm").onclick = () => {
 
         status(
             imported.length+
-            " movimenti importati. Premi Salva per conservarli."
+            " movimenti importati. " + (CAPABILITIES.plaintextStorage
+                ? "Premi Salva per conservarli." : WEB_MEMORY_NOTICE)
         );
 
     } catch(error){
@@ -1848,13 +1963,13 @@ $("smartImportCancel").onclick = () =>
     $("smartImportDialog").close();
 
 $("smartImportDialog").onclose = () => {
-    smartImportSession = null;
+    if(!$("smartImportDialog").open) smartImportSession = null;
 };
 
 function importText(rawText){
     requireAppliedAvailability();
 
-    if(rawText.length > 5000000)
+    if(rawText.length > IMPORT_TEXT_LIMIT_CODE_UNITS)
         throw new Error("Dati troppo grandi.");
 
     let text = rawText.replace(/^\uFEFF/,"").trim();
@@ -1870,11 +1985,12 @@ function importText(rawText){
         throw new Error("Nessun dato da importare.");
 
     if(/^[{\[]/.test(text)){
-        const data = JSON.parse(text);
+        const prepared = prepareDocument(parseDocument(text));
 
         if(confirm("Vuoi sostituire tutti i dati visualizzati?")){
-            loadWorkspace(data);
-            status("JSON importato. Premi Salva per conservarlo.");
+            commitPreparedDocument(prepared);
+            status("JSON importato. " + (CAPABILITIES.plaintextStorage
+                ? "Premi Salva per conservarlo." : WEB_MEMORY_NOTICE));
         }
     } else {
         openSmartImport(text);
@@ -1885,7 +2001,7 @@ $("file").onchange = async () => {
     try {
         const file = $("file").files[0];
         if(!file) return;
-        if(file.size > 5000000)
+        if(file.size > IMPORT_FILE_LIMIT_BYTES)
             throw new Error("File troppo grande.");
 
         importText(await file.text());
@@ -1919,6 +2035,13 @@ document.addEventListener("paste", event => {
 });
 
 
+for(const type of ["click","input","change","submit","pointerdown","pointermove","pointerup","paste"])
+    document.addEventListener(type, event => {
+        if(!workspaceBlocked) return;
+        event.preventDefault();
+        event.stopImmediatePropagation();
+    }, true);
+
 loadWorkspace({
     version:1,
     start:iso(today),
@@ -1926,16 +2049,20 @@ loadWorkspace({
     initial:0,daily:0,events:[]
 });
 
-try {
-    const saved = localStorage.getItem(KEY);
-    if(saved){
-        loadWorkspace(JSON.parse(saved));
-        status("Dati salvati caricati.");
-    } else {
-        status("Inserisci i tuoi dati per cominciare.");
+if(CAPABILITIES.plaintextStorage) {
+    try {
+        const saved = localStorage.getItem(KEY);
+        if(saved){
+            loadWorkspace(parseDocument(saved, {textLimit:null}));
+            status("Dati salvati caricati.");
+        } else {
+            status("Inserisci i tuoi dati per cominciare.");
+        }
+    } catch(error){
+        status("Archivio locale non disponibile o non valido. Usa i file JSON. " + error.message);
     }
-} catch(error){
-    status("Archivio locale non disponibile o non valido. Usa i file JSON.");
+} else {
+    status(WEB_MEMORY_NOTICE);
 }
 </script>
 </body>

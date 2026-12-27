@@ -25,6 +25,11 @@ MODULES = (
      'import { forecastAccounts } from "./multi-account.mjs";',
      ("const IMPORT_FILE_LIMIT_BYTES =", "const IMPORT_TEXT_LIMIT_CODE_UNITS =",
       "function normalizeDocument(", "function parseDocument(", "function serializeDocument(")),
+    ("__ENCRYPTED_DOCUMENT_CORE__", "core/encrypted-document.mjs",
+     'import { normalizeDocument, serializeDocument } from "./document.mjs";',
+     ("const ENCRYPTED_DOCUMENT_LIMITS =", "function parseEncryptedEnvelope(",
+      "function encryptedDocumentsAvailable(", "async function encryptDocument(",
+      "async function decryptDocument(")),
 )
 MARKERS = tuple(module[0] for module in MODULES) + ("__EDITION_CONFIG__", "__CSP_META__")
 BUILD_MARKER = re.compile(r"__[A-Za-z0-9_]+__")
@@ -62,9 +67,17 @@ def assemble_module(root, filename, dependency, declarations):
         source = re.sub(r"^" + re.escape(literal), lambda _: declaration,
                         source, count=1, flags=re.MULTILINE)
     # Deliberately conservative literal contract, not a JavaScript parser.
-    # Also rejects these standalone words in strings/comments and all Unicode
-    # escapes, rather than trying to interpret alternate module syntax safely.
-    require(not re.search(r"\b(?:import|export)\b|\\u", source),
+    # Also rejects these standalone words in strings/comments and unlisted
+    # Unicode escapes, rather than interpreting alternate module syntax.
+    syntax_source = source
+    if filename == "core/encrypted-document.mjs":
+        # The accepted capability probe compares a preserved BOM. Permit only
+        # this exact literal line for inspection; emitted module bytes stay intact.
+        bom_probe = '            decoder.decode(new Uint8Array([0xef, 0xbb, 0xbf])) !== "\\ufeff") throw new Error();'
+        require(source.splitlines().count(bom_probe) == 1,
+                f"{filename}: expected exactly one native BOM probe")
+        syntax_source = syntax_source.replace(bom_probe, "", 1)
+    require(not re.search(r"\b(?:import|export)\b|\\u", syntax_source),
             f"{filename}: unsupported module import/export syntax or Unicode escape")
     return source
 

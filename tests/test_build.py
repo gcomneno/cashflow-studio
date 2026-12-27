@@ -18,10 +18,10 @@ from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 INPUTS = ("build.py", "CashFlow.template.html", "core/cashflow.mjs",
-          "core/multi-account.mjs", "core/document.mjs")
+          "core/multi-account.mjs", "core/document.mjs", "core/encrypted-document.mjs")
 ARTIFACTS = ("CashFlow-local.html", "CashFlow-web.html", "build-security.json")
 HISTORICAL = ("CashFlow.html", "CashFlow-0.2.html", "CashFlow-0.3.html")
-MARKERS = ("__CASHFLOW_CORE__", "__MULTI_ACCOUNT_CORE__", "__DOCUMENT_CORE__",
+MARKERS = ("__CASHFLOW_CORE__", "__MULTI_ACCOUNT_CORE__", "__DOCUMENT_CORE__", "__ENCRYPTED_DOCUMENT_CORE__",
            "__EDITION_CONFIG__", "__CSP_META__")
 
 
@@ -258,6 +258,81 @@ class BuildTests(unittest.TestCase):
                     (self.root / name).write_bytes(original.replace(literal.encode(), replacement.encode()))
                     self.check_failure(self.command(), name)
             (self.root / name).write_bytes(original)
+
+    def test_encrypted_module_exact_assembly_after_document(self):
+        build = self.load_build()
+        marker, name, dependency, declarations = build.MODULES[-1]
+        self.assertEqual(marker, "__ENCRYPTED_DOCUMENT_CORE__")
+        self.assertEqual(build.MODULES[-2][1], "core/document.mjs")
+        expected = self.content(name).decode("utf-8").replace(dependency, "", 1)
+        for declaration in declarations:
+            expected = expected.replace("export " + declaration, declaration, 1)
+        assembled = build.assemble_module(self.root, name, dependency, declarations)
+        self.assertEqual(assembled, expected)
+        self.assertIn('"\\ufeff"', assembled)
+        for artifact in ARTIFACTS[:2]:
+            script, _, _ = build.inspect_html(self.content(artifact).decode("utf-8"), artifact)
+            self.assertIn(assembled, script)
+            self.assertLess(script.index("function serializeDocument("), script.index("const ENCRYPTED_DOCUMENT_LIMITS ="))
+
+    def test_encrypted_import_and_all_exports_required_exactly_once(self):
+        build = self.load_build()
+        _, name, dependency, declarations = build.MODULES[-1]
+        path = self.root / name
+        original = path.read_bytes()
+        for literal in (dependency,) + tuple("export " + declaration for declaration in declarations):
+            for replacement in ("", literal * 2):
+                with self.subTest(literal=literal, replacement=replacement):
+                    path.write_bytes(original.replace(literal.encode(), replacement.encode()))
+                    self.check_failure(self.command(), name)
+        path.write_bytes(original)
+
+    def test_encrypted_module_rejects_unlisted_async_exports(self):
+        path = self.root / "core/encrypted-document.mjs"
+        original = path.read_bytes()
+        for syntax in ('export async function extra() {}', 'export function extra() {}',
+                       'export async function* extra() {}', 'export { encryptDocument };',
+                       'export default decryptDocument;', 'export const extra = 1;'):
+            with self.subTest(syntax=syntax):
+                path.write_bytes(original + ("\n" + syntax).encode())
+                self.check_failure(self.command(), "unsupported module")
+
+    def test_encrypted_module_rejects_alternate_or_additional_imports(self):
+        path = self.root / "core/encrypted-document.mjs"
+        original = path.read_bytes()
+        dependency = b'import { normalizeDocument, serializeDocument } from "./document.mjs";'
+        for changed in (original.replace(dependency, dependency.replace(b"{ ", b"{")),
+                        original.replace(dependency, b'import { serializeDocument, normalizeDocument } from "./document.mjs";'),
+                        original + b'\nimport "./other.mjs";',
+                        original + b'\nimport("./other.mjs");'):
+            with self.subTest(changed=changed[-60:]):
+                path.write_bytes(changed)
+                self.check_failure(self.command(), "core/encrypted-document.mjs")
+
+    def test_native_bom_probe_exception_does_not_allow_other_unicode_escapes(self):
+        path = self.root / "core/encrypted-document.mjs"
+        original = path.read_bytes()
+        for syntax in ('const extra = "\\u0069mport";', 'im\\u0070ort("./other.mjs");',
+                       'const extra = "\\ufeff";', '// \\u0065xport'):
+            with self.subTest(syntax=syntax):
+                path.write_bytes(original + ("\n" + syntax).encode())
+                self.check_failure(self.command(), "unsupported module")
+
+    def test_native_bom_probe_required_once(self):
+        path = self.root / "core/encrypted-document.mjs"
+        original = path.read_bytes()
+        probe = next(line for line in original.splitlines() if b'"\\ufeff"' in line)
+        for replacement in (b"", probe + b"\n" + probe):
+            with self.subTest(replacement=replacement):
+                path.write_bytes(original.replace(probe, replacement))
+                self.check_failure(self.command(), "native BOM probe")
+
+    def test_encrypted_module_failure_preserves_outputs_with_optimized_python(self):
+        path = self.root / "core/encrypted-document.mjs"
+        path.write_bytes(path.read_bytes() + b"\nexport async function unlisted() {}")
+        before = self.outputs()
+        self.check_failure(self.command(optimized=True), "unsupported module")
+        self.assertEqual(self.outputs(), before)
 
     def test_invalid_edition_configurations_rejected(self):
         build = self.load_build()

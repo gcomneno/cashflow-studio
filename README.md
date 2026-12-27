@@ -8,7 +8,7 @@ Personal & Family Cash Flow Simulator
 
 - Fondazione: 2026-12-05
 - Versione: 0.3 — KISS Edition
-- Fase: M003-E — build deterministica e CSP qualificate staticamente; browser rinviato a M003-F
+- Fase: M003 e M004-C chiuse; M004-E1 crittografica indipendente PASS; M004-E2-R1 implementata; interoperabilità M004-F3 e qualificazione M004-F4 PASS su Firefox/Linux (667/667 gate F4). Checkpoint indipendente M004-E2-R2 da riconciliare. Chiusura complessiva M004 in preparazione.
 - Dipendenze applicative esterne: zero
 - Infrastruttura: nessuna
 
@@ -38,13 +38,16 @@ non è pronta per il rilascio e la pubblicazione non è autorizzata.
 - Budget giornaliero e grafico interattivo.
 - Modifica dei movimenti.
 - Importazione JSON V1/V2, CSV, TSV e Markdown.
+- Apri cifrato e Salva cifrato in entrambe le edizioni.
 - Esportazione JSON e CSV nell'edizione locale.
 - Salvataggio e ripristino locale espliciti nell'edizione locale.
 
 Nell'edizione locale conservare sempre un backup JSON.
 Nell'edizione web ricaricare o chiudere la pagina può perdere il lavoro:
-persistenza nel browser e download in chiaro non sono disponibili;
-l'esportazione cifrata non è ancora implementata.
+persistenza nel browser e download in chiaro non sono disponibili.
+Usare **Salva cifrato**, verificare il download e conservare il file `.cashflow.enc`
+insieme alla password gestita separatamente. Il workspace aperto esiste in chiaro
+nella memoria della pagina, anche dopo aver aperto un documento cifrato.
 
 ## Sviluppo
 
@@ -78,7 +81,7 @@ reali dei due HTML generati. Gli HTML storici non sono destinazioni della build.
 
 ## Capacità delle edizioni — M003-D
 
-Un unico template e gli stessi tre moduli canonici producono entrambe le edizioni.
+Un unico template e gli stessi quattro moduli canonici producono entrambe le edizioni.
 La build inietta soltanto questa configurazione fissa:
 
 | Edizione | `edition` | `plaintextStorage` | `plaintextExport` |
@@ -109,15 +112,106 @@ Entrambe le edizioni mantengono import JSON V1/V2, Smart Import CSV/TSV/Markdown
 input dalla clipboard, validazione condivisa, sostituzione transazionale,
 gestione conti e movimenti, previsioni individuali/consolidate, cursore budget
 e grafico interattivi. La serializzazione documentale e gli helper CSV puri
-restano disponibili internamente, anche per futuri export cifrati.
+restano disponibili internamente; Salva cifrato usa il contratto condiviso.
 La restrizione riguarda i download in chiaro controllati dall'applicazione;
 non impedisce di copiare dati visualizzati o ispezionarli negli strumenti browser.
 
 Non sono aggiunti altri sistemi di persistenza, trasmissione finanziaria,
 scritture nella clipboard o dipendenze. Non si dichiara cancellazione forense
-della memoria. Cifratura rinviata a M004; M003-E aggiunge CSP, metadati di
-sicurezza e controlli della build descritti sotto. Qualificazione browser a
-M003-F. Gli HTML generati non vanno modificati a mano.
+della memoria. M003-E aggiunge CSP, metadati di sicurezza e controlli della
+build descritti sotto; M003 è chiusa con cinque campagne Firefox/Linux
+accettate. M004-B congela il contratto cifrato; M004-C implementa il motore nativo separato.
+Gli HTML generati non vanno modificati a mano.
+
+## Documenti cifrati nella UI — M004-D
+
+In entrambe le edizioni **Apri cifrato** usa un selettore dedicato a `.cashflow.enc`.
+La UI prenota l'unico slot documento prima del selettore e della lettura. Controlla
+il limite di 6666855 byte prima di leggere una slice limitata, verifica la lunghezza
+ricevuta, decodifica UTF-8 fatal conservando il BOM e chiama `parseEncryptedEnvelope()`.
+BOM, UTF-8 non valido, rappresentazioni non canoniche e formati sconosciuti sono
+rifiutati prima di chiedere la password. Non applica trim, rimozione fence o Smart Import.
+
+Un solo dialogo nativo richiede una password per aprire il file. Dopo autenticazione,
+`prepareDocument()` valida il candidato; una conferma esplicita autorizza la
+sostituzione dell'intero workspace. Non c'è `await` fra conferma finale e
+`commitPreparedDocument()`. Errori di password, autenticazione, decodifica,
+documento o rendering e conferma rifiutata conservano il modello precedente e le
+bozze. Il rollback esistente ripristina l'interfaccia; se anche il recupero fallisce,
+il modello resta conservato e il blocco fail-closed richiede di ricaricare la pagina.
+L'importazione non salva automaticamente e non riapre il dialogo per tentare di nuovo.
+
+**Salva cifrato** richiede disponibilità applicata e workspace operativo, come gli
+export esistenti. Prima di ogni attesa acquisisce uno snapshot coerente e distaccato
+dell'intero workspace. Il medesimo dialogo chiede password e conferma esattamente
+uguali; una differenza annulla l'operazione. `encryptDocument()` genera l'envelope
+cifrato autenticato; solo quel testo diventa Blob, di tipo
+`application/vnd.cashflow.encrypted+json`, con nome neutro `document.cashflow.enc`.
+Link temporanei sono rimossi e gli object URL revocati anche sui percorsi di errore.
+Il messaggio segnala download avviato: non dimostra persistenza nel filesystem;
+l'utente deve verificare e conservare il file effettivamente scaricato.
+
+Password manager e incolla sono consentiti. Non c'è `maxlength`, trim,
+normalizzazione Unicode o troncamento. Spazi iniziali/finali e tab restano esatti.
+Il contratto rifiuta CR/LF: poiché gli input password nativi li eliminerebbero,
+la UI intercetta e rifiuta **l'intero incolla su più righe**, annullando l'operazione.
+I limiti del motore restano autorevoli. I due campi vengono svuotati all'invio,
+annullamento, chiusura e cleanup, inclusi errori e conferme non corrispondenti.
+Gli invii duplicati non avviano altre derivazioni. Nessuna password o chiave è
+memorizzata dall'applicazione; stringhe e copie interne del browser non consentono
+cancellazione forense garantita. La UI invita a usare password forti e uniche e
+chiarisce l'assenza di recupero password.
+
+C'è **una sola operazione documento attiva, senza coda**. Anche import in chiaro,
+clipboard, conferma Smart Import, export JSON/CSV e Salva/Ripristina locali usano
+lo stesso confine. Durante il lavoro il workspace è inert; guardie negli handler
+bloccano modifiche, cambio conto, simulazioni e altre operazioni anche se chiamati
+direttamente. Dialogo password e annullamento restano fuori dal workspace inert.
+Ogni ripresa asincrona ricontrolla proprietario e annullamento; il cleanup di un
+vecchio proprietario non sblocca un'operazione nuova e non ne sovrascrive lo stato.
+Il blocco persistente `workspaceBlocked` e l'inert del body non vengono rimossi.
+
+**Annulla**, Escape e chiusura del dialogo invalidano l'operazione. La UI mostra
+attesa password, lettura, cifratura/decifratura e annullamento. Web Crypto non è
+necessariamente interrompibile: lo slot rimane occupato finché il lavoro nativo
+pendente termina, anche se fallisce. Analogamente un selettore file già aperto deve
+chiudersi con selezione o annullamento. Nessun completamento annullato può committare,
+scaricare, salvare o mostrare un successo tardivo. Non esiste un retry implicito.
+
+`encryptedDocumentsAvailable()` abilita i comandi solo se sono disponibili le
+capacità native richieste, incluso un contesto sicuro negli ambienti browser.
+In caso negativo i comandi cifrati sono disabilitati con spiegazione esplicita e
+la simulazione resta utilizzabile. Un fallimento nativo dopo il controllo positivo
+è comunque gestito: nessun fallback in chiaro. I requisiti del browser/file URL
+sono qualificati nel perimetro Firefox/Linux delle evidenze M004-F riportate
+in questo documento; non si promette compatibilità con altri ambienti sulla
+sola base di Node o dei probe sincroni.
+
+Locale mantiene import/export in chiaro e Salva/Ripristina espliciti alla chiave
+esistente. La cifratura è un'azione separata: nessuna migrazione, cifratura o
+cancellazione automatica dei vecchi dati in chiaro. Web non legge né scrive storage
+in chiaro, non offre export in chiaro e non conserva automaticamente file cifrati,
+password o chiavi. Il file cifrato scaricato è il percorso durevole controllato
+dall'utente. Non sono introdotti rete, backend, vault, account o sincronizzazione;
+le capacità fisse delle edizioni e la CSP restano invariate.
+
+Gli errori delle operazioni cifrate usano esclusivamente messaggi definiti
+dall'applicazione per la fase effettiva: selezione/lettura, envelope, password,
+decifratura e validazione, preparazione finanziaria, conferma, transazione,
+cifratura, download e cleanup. Non sono copiati testi arbitrari di eccezioni
+in stato, alert o console, neppure durante il rollback. L'API congelata del
+motore non distingue affidabilmente autenticazione e successiva validazione:
+la UI usa un messaggio comune per questi errori, senza classificare il testo
+né applicare redazioni per sottostringa. Errori di cleanup restano controllati;
+se il recupero dell'interfaccia non è affidabile, il workspace resta bloccato.
+
+Prenotare un'operazione documento termina drag e pressione attivi del grafico
+e tenta il rilascio della cattura del puntatore. Up, cancel e perdita cattura
+possono sempre pulire lo stato transitorio, anche durante il lock; la pulizia
+non cambia budget né selezione del giorno. Dopo il rilascio serve un nuovo
+pointerdown per iniziare un gesto. Le prove VM di implementazione non
+costituiscono qualificazione browser; la successiva campagna M004-F4-C2
+qualifica anche questo comportamento nel browser.
 
 ## Build e sicurezza — M003-E
 
@@ -131,8 +225,14 @@ Ogni marker previsto deve comparire esattamente una volta. Marker mancanti,
 duplicati o irrisolti e configurazioni diverse dalle due combinazioni ammesse
 interrompono la build. L'assemblaggio dei moduli ammette soltanto gli import
 letterali e le dichiarazioni `export function` / `export const` attualmente
-elencati in `build.py`. Rifiuta altri token autonomi `import`/`export` e gli
-escape Unicode nei moduli, anche in commenti o stringhe: è un contratto
+elencati in `build.py`, più i soli `export async function encryptDocument(`
+e `export async function decryptDocument(`. Il modulo cifrato segue il modulo
+documentale. Le dichiarazioni private reali sono state ispezionate: nessuna
+collisione nello script appiattito, eseguito anche dal harness di produzione.
+Rifiuta altri token autonomi `import`/`export` e gli escape Unicode nei moduli,
+anche in commenti o stringhe, con una sola eccezione letterale: la riga esatta
+del probe BOM nativo accettato, richiesta una volta e conservata nell'output.
+Altri escape, anche un secondo `"\ufeff"`, restano vietati. È un contratto
 letterale conservativo, senza parser JavaScript generico.
 
 Tutti gli output sono assemblati e validati prima della sostituzione. Anche
@@ -214,12 +314,232 @@ parte dello script autorizzato e non garantisce autenticità della consegna.
 Chi compromette la consegna HTML può sostituire codice, hash, meta e manifest;
 il manifest consegnato insieme all'HTML non elimina questo rischio.
 
-**M003-F deve ancora verificare in browser nativi** l'enforcement CSP,
-l'avvio offline/file e HTTP, gli handler, gli attributi SVG, i dialog e i
-form, gli import file/clipboard, i download Blob JSON/CSV locali, lo storage
-locale, l'isolamento web, il grafico e lo slider. Non è stata eseguita
-automazione browser. Ispezione statica, hash corretti e VM Node non dimostrano
-l'enforcement browser. Nessuna cifratura ancora; M004 resta rinviata.
+**M003 è chiusa: cinque campagne native Firefox/Linux sono state accettate.**
+Questo stato di qualificazione è evidenza fornita alla fase M004-B, che non
+riesegue campagne browser. Ispezione statica, hash corretti e VM Node restano
+evidenze distinte e non dimostrano da soli l'enforcement browser. Non si
+estende la qualificazione ad altri browser o sistemi operativi. Il motore M004-C resta separato dalla qualificazione browser M003.
+
+## Contratto documento cifrato V1 e motore nativo — M004-B / M004-C
+
+`core/encrypted-document.mjs` implementa il contratto congelato V1 e il motore
+Web Crypto nativo, senza dipendenze, rete, backend, DOM, storage o download.
+L'API pubblica contiene esattamente:
+
+```js
+ENCRYPTED_DOCUMENT_LIMITS                 // limiti congelati
+parseEncryptedEnvelope(text)              // nuovo envelope validato e congelato
+encryptedDocumentsAvailable()             // booleano sincrono
+async encryptDocument(document, password) // testo envelope canonico
+async decryptDocument(envelope, password) // workspace V2 normalizzato e nuovo
+```
+
+Il parser non espone array decodificati mutabili. M004-D integra il modulo
+nella build dopo `core/document.mjs`, senza modificarne i byte. La qualificazione
+crittografica indipendente M004-E1 è PASS come evidenza di ingresso; quella
+browser dell'integrazione appartiene alla fase M004-F; le evidenze
+successivamente accettate sono riportate nella relativa sezione.
+
+### Envelope e serializzazione byte per byte
+
+La forma canonica esatta è questa; i tre segnaposto `BASE64URL` sono soltanto
+esplicativi e vanno sostituiti dai valori canonici:
+
+```json
+{"format":"cashflow-encrypted","version":1,"suite":"PBKDF2-SHA256-A256GCM","iterations":600000,"salt":"BASE64URL","iv":"BASE64URL","ciphertext":"BASE64URL"}
+```
+
+JSON compatto ASCII, senza BOM, spazi fuori dalle stringhe o newline finale.
+L'ordine obbligatorio è `format`, `version`, `suite`, `iterations`, `salt`,
+`iv`, `ciphertext`. Nessun campo aggiuntivo, mancante o duplicato, chiave o
+valore riscritto con escape, ordine alternativo o grafia numerica alternativa
+è accettato. Il parser verifica tipo, dimensione e ASCII prima del nativo
+`JSON.parse`, poi campi e parametri e infine l'uguaglianza esatta con una
+ricostruzione a delimitatori letterali e ordine esplicito. Non esiste un
+parser JSON personalizzato.
+
+Gli unici valori ammessi sono `format = "cashflow-encrypted"`, `version = 1`,
+`suite = "PBKDF2-SHA256-A256GCM"` e `iterations = 600000`. Suite implementata:
+AES-256-GCM, tag di autenticazione di 128 bit, PBKDF2-HMAC-SHA-256 con
+esattamente 600000 iterazioni, sale di 16 byte e IV di 12 byte. Il campo
+`ciphertext` contiene `C || T`, cifrato seguito dal tag. Non sono previsti
+suite alternative, downgrade, calibrazione o fallback di compatibilità.
+Valori non supportati sono rifiutati prima della decodifica base64 e di
+qualsiasi derivazione della chiave.
+
+Base64url ammette esclusivamente `A-Z a-z 0-9 - _`, senza padding, whitespace
+o sostituzioni con `+` e `/`. Le lunghezze impossibili e i bit finali inutilizzati
+diversi da zero sono rifiutati. I limiti codificati e decodificati precedono
+l'allocazione del risultato del nativo `atob`; la sua lunghezza viene poi
+verificata. Il controllo dei bit finali, insieme ad alfabeto e lunghezza,
+determina univocamente la codifica canonica; i test lo confrontano con una
+ricodifica nativa su tutte le possibili sestine finali e i residui di lunghezza.
+Non si espandono grandi array in liste di argomenti.
+
+### AAD
+
+I byte autenticati aggiuntivi sono esattamente:
+
+```js
+UTF8(JSON.stringify([
+    "cashflow-encrypted", 1, "PBKDF2-SHA256-A256GCM", 600000, salt, iv
+]))
+```
+
+Le righe del codice sopra sono solo presentazione: `JSON.stringify` non usa
+indentazione e non aggiunge newline. `salt` e `iv` devono essere già canonici,
+rispettivamente di 22 e 16 caratteri. Il risultato è esattamente **99 byte
+ASCII**. Per esempio, con valori sintetici:
+
+```text
+["cashflow-encrypted",1,"PBKDF2-SHA256-A256GCM",600000,"AAECAwQFBgcICQoLDA0ODw","EBESExQVFhcYGRob"]
+```
+
+### Risorse e aritmetica
+
+Tutti i massimi sono inclusivi; nulla viene troncato. Le proprietà del
+contratto esportato sono:
+
+| Proprietà | Limite |
+| --- | ---: |
+| `envelopeBytes`, `envelopeCodeUnits` | 6666855 ciascuno |
+| `ciphertextCharacters` | 6666688 |
+| `ciphertextBytes` (tag incluso) | 5000016 |
+| `minimumCiphertextBytes` | 16 |
+| `plaintextBytes`, `plaintextCodeUnits` | 5000000 ciascuno |
+| `passwordCodeUnits`, `passwordBytes` | 1024 ciascuno |
+| `accounts` | 256 |
+| `iterations` | 600000 esattamente |
+| `saltBytes`, `saltCharacters` | 16, 22 esattamente |
+| `ivBytes`, `ivCharacters` | 12, 16 esattamente |
+| `tagBytes` | 16 esattamente |
+| `envelopeOverheadBytes` | 167 esattamente |
+| `aadBytes` | 99 esattamente |
+
+Per `n` byte, base64url senza padding occupa `ceil(4n/3)` caratteri.
+`5000000 + 16 = 5000016` byte di `C || T` producono `6666688` caratteri.
+I delimitatori, i campi fissi e sale/IV canonici occupano altri `167` byte:
+`6666688 + 167 = 6666855`. Essendo ASCII, byte e unità UTF-16 dell'envelope
+coincidono. Il minimo di 16 byte consente il solo tag a livello di trasporto;
+il contenuto decifrato deve comunque essere un documento finanziario
+valido. Questi limiti non introducono limiti negli import/export in chiaro
+esistenti.
+
+Il motore riusa gli helper privati accettati: conteggio UTF-8 limitato senza
+copia codificata e con coppie surrogate corrette; serializzazione canonica
+finanziaria limitata; parsing JSON decodificato limitato; quota conti prima di
+`normalizeDocument()` e delle allocazioni previsionali; decodifica UTF-8
+rigorosa; password esatte; costruzione AAD e serializzazione envelope.
+`normalizeDocument()` e `serializeDocument()` restano autorevoli per centesimi
+interi sicuri, V1/V2, aritmetica ordinata, etichette Unicode, conti/movimenti
+duplicati e omissione dei campi sconosciuti. La grafia dei numeri finanziari
+conserva la semantica `Number` esistente; la canonicalità lessicale più stretta
+si applica all'envelope.
+
+La serializzazione costruisce prima uno snapshot limitato dei soli campi
+finanziari dichiarati: oggetti con prototipo Object/null, array ordinari e
+valori primitivi propri. Legge una sola volta i descrittori dei campi e degli
+indici; rifiuta gli accessor senza invocarli, senza usare iteratori o metodi
+del chiamante. Campi sconosciuti, anche ciclici o con getter, sono ignorati
+senza enumerazione o attraversamento. La lunghezza acquisita degli array limita
+la copia prima di visitare gli indici: al massimo 256 conti e un limite
+inferiore cumulativo di dimensione per strutture e stringhe dichiarate.
+Quota autorevole e serializzazione operano sul medesimo snapshot distaccato,
+prima delle allocazioni previsionali. Non si dichiara rilevamento affidabile di
+Proxy arbitrari: le operazioni riflessive possono eseguirne i trap.
+Poi usa il serializzatore finanziario autorevole e misura esattamente il risultato prima
+della codifica UTF-8: il controllo preliminare non elimina tutte le
+allocazioni di normalizzazione e `JSON.stringify`. Il testo decodificato è
+controllato in unità UTF-16 e byte prima di `JSON.parse`. I byte decifrati
+sono limitati prima di `TextDecoder("utf-8", { fatal: true, ignoreBOM: true })`:
+`ignoreBOM: true` conserva U+FEFF, che viene rifiutato esplicitamente in testa.
+UTF-8 malformato non viene sostituito silenziosamente.
+
+### Password
+
+Stringa non vuota di scalari Unicode, senza surrogate isolate, CR o LF.
+Massimo preliminare di 1024 unità UTF-16 e poi massimo di 1024 byte UTF-8,
+verificati prima della codifica. Nessun trim, normalizzazione o troncamento:
+spazi iniziali/finali e tab restano esatti, anche una password di soli spazi
+non è vuota, NFC e NFD rimangono distinti. Un BOM nella password è uno scalare
+conservato; il divieto del BOM iniziale riguarda envelope e documento decifrato.
+
+### Stato, sicurezza e limiti
+
+**M004-E1: qualificazione crittografica indipendente PASS**, fornita come
+evidenza di ingresso a questa remediation. Motore e suite crittografiche
+restano byte-identici; sono rieseguiti i 96 test di contratto e i 58 test
+crittografici, con Web Crypto reale di Node e dati sintetici. Roundtrip e VM
+non qualificano da soli l'integrazione nel browser: alla fine di questa
+fase storica M004-F era ancora necessaria.
+La UI è verificata qui mediante test automatici VM/Node e build Python.
+
+`encryptedDocumentsAvailable()` verifica sincronicamente contesto sicuro negli
+ambienti browser, `crypto.getRandomValues`, `crypto.subtle.importKey`,
+`deriveKey`, `encrypt`, `decrypt`, `TextEncoder`, decodifica UTF-8 fatal con
+BOM conservato e helper nativi `atob`/`btoa`. Non richiede globali browser in
+Node con Web Crypto nativo. Il controllo sincrono non può provare il supporto
+asincrono di ogni algoritmo: anche le operazioni native vengono attese e
+possono fallire con errori controllati. Nessun fallback in chiaro o primitiva
+crittografica implementata a mano.
+
+L'esportazione acquisisce lo snapshot V1/V2 e verifica la quota conti prima
+delle allocazioni previsionali, normalizza e serializza in V2 prima del primo `await`,
+verifica testo e byte UTF-8, genera sale e IV freschi tramite il generatore
+nativo, autentica tutti i campi header con l'AAD esatto e valida il testo
+finale col parser accettato. Il risultato deve rispettare anche il contratto
+finanziario e i limiti del proprio import cifrato.
+
+La decifratura accetta testo canonico oppure oggetti semplici con esattamente
+sette proprietà proprie di dati primitivi; prototipi diversi da Object/null,
+accessor e campi extra sono rifiutati. Anche oggetti congelati o restituiti dal
+parser vengono ricostruiti e rivalidati senza chiamare `toJSON` o altri metodi
+del chiamante. I valori primitivi sono distaccati prima del primo `await`;
+modifiche successive del chiamante non cambiano l'operazione. Parametri e
+limiti non validi falliscono prima del KDF. Il testo in chiaro viene decodificato
+e parsato solo dopo il successo dell'autenticazione. BOM iniziale, UTF-8, JSON,
+quota conti e documento finanziario sono verificati prima del ritorno di un
+nuovo workspace V2. Nessun preprocessing Smart Import o commit della UI.
+
+Un fallimento nativo dell'autenticazione AES-GCM (`OperationError`) produce
+sempre **«Password errata o documento cifrato danneggiato.»** Non distingue
+password errata e alterazione del cifrato. Errori di capacità, envelope,
+decodifica e validazione documentale restano distinti; errori nativi non di
+autenticazione non vengono mascherati con quel messaggio.
+
+Ogni operazione importa la password come chiave PBKDF2 non estraibile con il
+solo uso `deriveKey` e deriva una chiave AES-256-GCM non estraibile con il solo
+uso `encrypt` oppure `decrypt`. Nessun `deriveBits`, cache o persistenza di
+chiavi/password. I buffer di password e testo in chiaro posseduti dal modulo
+sono azzerati al meglio in `finally`, dopo che le operazioni native che li
+consumano si sono concluse, anche in caso di errore. I riferimenti sono
+rilasciati appena possibile; oggetti del chiamante non sono modificati.
+Stringhe JavaScript e copie interne del runtime non sono cancellabili in modo
+garantito: non si dichiara cancellazione forense. Nessun log di segreti o dati.
+
+Nome neutro usato dalla UI: `document.cashflow.enc`. Tipo media:
+`application/vnd.cashflow.encrypted+json`.
+
+La cifratura derivata da password non protegge password deboli dai tentativi
+offline. La lunghezza del cifrato rivela la lunghezza in byte del testo in
+chiaro (lunghezza decodificata meno i 16 byte del tag). Gli archivi locali
+esistenti restano in chiaro; non vengono cifrati o migrati da questo lavoro.
+Non è previsto recupero password. Non c'è protezione da una consegna
+dell'applicazione compromessa né garanzia di cancellazione forense della memoria.
+
+Le evidenze accettate delle fasi precedenti comprendono fattibilità Web Crypto
+nativa Firefox 162.0, AES-256-GCM/PBKDF2 a 600000 iterazioni, chiavi native non
+estraibili, rifiuto di password errata e modifiche a cifrato/tag/AAD,
+roundtrip di 5000000 byte e compatibilità CSP. Non sono prove eseguite da
+M004-B. Le misure PBKDF2 fornite sono 1291, 0 e 922 ms: **0 ms è anomalo e non
+rappresenta le prestazioni**; non si deducono tempi garantiti.
+
+Riferimenti di progetto: [OWASP Password Storage Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html),
+[NIST SP 800-38D](https://csrc.nist.gov/pubs/sp/800/38/d/final),
+[W3C Web Cryptography API](https://www.w3.org/TR/webcrypto-1/).
+Le verifiche esterne della guida OWASP e dell'ambito GCM NIST sono evidenza
+fornita dall'assistente supervisore; questa implementazione offline non ha
+effettuato verifiche esterne indipendenti né qualificazione crittografica.
 
 ## Contratto documentale condiviso — M003-B / M003-C
 
@@ -231,7 +551,7 @@ importazioni JSON da file e clipboard, ripristino iniziale ed esplicito,
 esportazione JSON e salvataggio esplicito. La chiave localStorage rimane
 `giadaware.cashflow.v2`; i documenti V1/V2 esistenti restano leggibili.
 CSV, TSV e Markdown mantengono il percorso Smart Import con anteprima e aggiunta
-al conto attivo. I limiti degli envelope cifrati sono rinviati a M004.
+al conto attivo. I limiti degli envelope cifrati sono definiti sopra in M004-B.
 
 Formati accettati e ordine fisso dei campi dichiarati:
 
@@ -388,11 +708,32 @@ cifratura; M003-E aggiunge la CSP senza dipendenze o cambiamenti alle API V1 leg
   indipendentemente e provano i percorsi distruttivi solo su copie temporanee,
   inclusi errori prima della sostituzione, `--check` senza scritture, argomenti
   sconosciuti e controlli negativi con `-O`.
-- Il harness esegue l'intero script di produzione e i tre moduli canonici in una
+- M004-B: **73 nuovi test di contratto**, **160 regressioni Node.js** e
+  **32 regressioni Python** superati; totale **265 test**. Verificati envelope
+  canonico, limiti esatti e massimo più uno, base64url, AAD, password Unicode,
+  documenti e quota conti prima della normalizzazione. Nessuna crittografia
+  invocata. `build.py --check` passa anche con `-O`; builder e artefatti restano
+  invariati. Il harness dei nuovi test carica i confini privati dal sorgente
+  reale senza aggiungere API di produzione.
+- M004-C chiusa: baseline accettata di **314 test Node.js e 32 Python**,
+  **346 totali**, zero falliti, saltati o bloccati; accettazione indipendente
+  della remediation PASS, tutti i finding M004-C noti risolti.
+- M004-D: **104 nuovi test UI** sulle due edizioni e **7 nuovi test build**;
+  **346 intenzioni di test preesistenti preservate**. Qualificazione M004-D:
+  **418 Node.js e 39 Python, 457 totali**, zero falliti, saltati o bloccati.
+  Le prove VM usano dati sintetici, Web Crypto nativo e promesse controllate
+  per letture, derivazione e completamenti tardivi. Verificano autenticazione,
+  snapshot export, blocco mutazioni, annullamento, proprietà del cleanup,
+  rollback, password esatte e tripwire storage/download web. Build normale e
+  ottimizzata, hash CSP, output deterministici e file protetti verificati.
+  Sono evidenze automatiche di implementazione: **vettori indipendenti rinviati
+  a M004-E, qualificazione browser rinviata a M004-F**; nessuna pubblicazione.
+- Il harness esegue l'intero script di produzione e i quattro moduli canonici in una
   VM Node con DOM minimo. Include handler di file, clipboard, salvataggio,
   ripristino, cambio conto e form; gli errori di rendering sono iniettati.
   Le poche regole di sanitizzazione dei controlli nel DOM stub sono un modello,
-  **non una verifica browser**. Nessuna automazione browser eseguita.
+  **non una verifica browser**. La qualificazione Firefox/Linux accettata è
+  un'evidenza distinta dal harness Node.
 - I test M003-D verificano config e immutabilità, rifiuto delle combinazioni
   non valide, compatibilità locale, getter storage che lanciano e contatori
   degli effetti, invocazione diretta dei quattro handler web, import e
@@ -409,8 +750,135 @@ cifratura; M003-E aggiunge la CSP senza dipendenze o cambiamenti alle API V1 leg
   riverificate alla qualificazione. La patch cumulativa dalla baseline M003-A
   comprende solo template, build, README, test di presentazione, modulo e test
   documentali M003-B, i due HTML generati, `build-security.json` e `tests/test_build.py`.
-- Qualificazione browser nativo rinviata a **M003-F**.
+- M003 chiusa: **cinque campagne Firefox/Linux accettate**, fornite come
+  evidenza alla fase M004-B; nessuna nuova campagna browser eseguita qui.
 - Previsioni basate sui saldi a fine giornata; validazione commerciale aperta.
+
+### Remediation transazionale M004-E2-R1
+
+Baseline acquisita all'inizio della missione, incluse le modifiche già presenti:
+21 file, dei quali 15 protetti. Nessun `AGENTS.md` applicabile trovato.
+M004-E1 indipendente è PASS come evidenza di ingresso e resta preservata:
+nessun byte modificato nel motore cifrato, nelle sue due suite, negli altri
+motori, nel contratto documentale, nel builder, nei test Python, negli HTML
+storici o nella licenza. Anche il prefisso dei quattro motori incorporati
+nei due HTML è identico alla baseline. Nessuna rete, installazione, dipendenza,
+dato personale, commit, push o pubblicazione.
+
+Riproduzioni prima della correzione, su copie temporanee della baseline:
+
+- **F01:** AES-GCM nativo autentica il testo sintetico non JSON
+  `SYNTHETIC_PRIVATE_BALANCE=12345`. In entrambe le edizioni lo stato mostra
+  `Apertura cifrata non riuscita: Unexpected token 'S', "SYNTHETIC_"... is not valid JSON`.
+  Modello e bozze restano conservati, ma il prefisso del segreto è esposto.
+- **F02:** forzando il vero `webcrypto.subtle.decrypt` a lanciare
+  `Error("unrelated")`, tutti e quattro i test originali di conferma rifiutata
+  e rendering fallito continuano a passare: **4 PASS, 0 FAIL**.
+- **F03:** documento sintetico con disponibilità 10000 e budget 100 centesimi;
+  pointer 7, `pointerdown` a (45,20), prenotazione export, `pointercancel`
+  oppure `lostpointercapture` durante il lock, annullamento, poi movimento a
+  (45,60) senza nuovo down: il budget passa da **100 a 2575 centesimi**,
+  in entrambe le edizioni.
+
+Dopo la correzione, gli stessi percorsi non espongono il marker né suoi
+prefissi in stato, altri nodi, alert o console. I documenti ostili sono
+cifrati e autenticati realmente con Web Crypto: i contatori distinguono
+l'ingresso in `decrypt` dal suo completamento riuscito. I test finanziari
+mantengono modello, bozze, selezione, modifica movimento e previsioni;
+soltanto il gesto transitorio viene intenzionalmente invalidato alla
+prenotazione. Nessuna conferma inattesa, persistenza o download aggiuntivo.
+Un errore dopo il click del download non può ritirare il download già avviato:
+i test verificano esattamente quell'unico click e il solo payload cifrato.
+
+I quattro test F02 ora richiedono autenticazione riuscita, preparazione
+completata e conferma raggiunta una volta. Il rifiuto richiede zero commit e
+lo stato esatto `Sostituzione annullata.`; il rendering fallito richiede
+conferma accettata, fault consumato, ingresso nel commit, rendering effettivo
+del rollback e ripristino delle bozze. Rafforzati anche recupero persistente,
+annullamento alla conferma e casi adiacenti di restore/rollback. Ripetendo
+la medesima mutazione nativa sulle nuove asserzioni: **0 PASS, 4 FAIL attesi**,
+per autenticazione riuscita attesa 1, osservata 0. Le mutazioni restano
+esclusivamente in copie temporanee e non nella produzione.
+
+Le regressioni del grafico verificano drag e chart press, rilascio cattura,
+up/cancel/lost capture durante lock, annullamento durante password e lavoro
+nativo, settlement annullato e riuscito, movimento tardivo senza down e un
+nuovo gesto normale. Il budget resta **100** dopo il movimento tardivo;
+un nuovo drag produce correttamente **2575**. Un fault del rilascio cattura
+non muta valori finanziari e non espone l'eccezione.
+
+Qualificazione offline con i comandi canonici: tutte le sei suite Node,
+eseguite anche singolarmente per i conteggi, tutti i test Python, generazione
+tramite il solo `build.py`, `build.py --check` e `python3 -B -O build.py --check`.
+Il runner aggregato di questo ambiente riporta sei file; i conteggi dei casi
+sottostanti sono quelli delle esecuzioni dirette:
+
+| Suite | Test superati |
+| --- | ---: |
+| `core/cashflow.test.mjs` | 16 |
+| `core/multi-account.test.mjs` | 7 |
+| `core/document.test.mjs` | 30 |
+| `core/encrypted-document.test.mjs` | 96 |
+| `core/encrypted-document.crypto.test.mjs` | 58 |
+| `core/presentation.test.mjs` | 299 |
+| Node.js totale | 506 |
+| `tests/test_build.py` | 39 |
+| Totale | 545 |
+
+Le esecuzioni selettive per riproduzioni e mutazioni escludono gli altri casi
+mediante filtro; queste esclusioni non sono test saltati della qualificazione
+completa. I quattro fallimenti intenzionali della mutazione sono evidenza
+positiva del controllo negativo e non fallimenti della suite di produzione.
+
+| Gate | Esito | Evidenza |
+| --- | --- | --- |
+| ORIGINAL_SECRET_EXPOSURE_REPRODUCTION_GATE | PASS | Marker esposto prima, entrambe le edizioni |
+| CONTROLLED_ERROR_BOUNDARY_GATE | PASS | Messaggi UI per fase; nessuna lettura del messaggio delle eccezioni iniettate |
+| SECRET_STATUS_CONFIDENTIALITY_GATE | PASS | Nessun prefisso sintetico nei nodi o alert |
+| SECRET_LOG_CONFIDENTIALITY_GATE | PASS | Tripwire console vuoto, inclusi eventi password e callback di download |
+| AUTHENTICATED_INVALID_DOCUMENT_GATE | PASS | JSON e documento finanziario ostili con autenticazione nativa riuscita |
+| WORKSPACE_PRESERVATION_GATE | PASS | Modello e bozze conservati, recupero fallito resta bloccato |
+| ORIGINAL_FALSE_POSITIVE_REPRODUCTION_GATE | PASS | Quattro test originali passano con decrypt estraneo fallito |
+| CONFIRMATION_PATH_SPECIFICITY_GATE | PASS | Preparazione completa, conferma una volta, decisione osservata |
+| RENDER_FAULT_CONSUMPTION_GATE | PASS | Fault di commit e recupero contati |
+| ROLLBACK_PATH_SPECIFICITY_GATE | PASS | Rendering sul modello precedente osservato; bozze ripristinate |
+| NEGATIVE_TEST_MUTATION_GATE | PASS | La stessa mutazione nativa fa fallire tutti e quattro i test rafforzati |
+| ORIGINAL_STALE_GESTURE_REPRODUCTION_GATE | PASS | 100 → 2575 senza nuovo down prima della correzione |
+| GESTURE_INVALIDATION_GATE | PASS | Drag e press null alla prenotazione; cattura rilasciata |
+| LOCKED_GESTURE_CLEANUP_GATE | PASS | Up/cancel/lost capture puliscono durante lock senza mutazioni finanziarie |
+| POST_OPERATION_GESTURE_GATE | PASS | Nessuna ripresa dopo annullamento o settlement riuscito |
+| NORMAL_GRAPH_COMPATIBILITY_GATE | PASS | Nuovi drag e click funzionano; simulazioni esistenti preservate |
+| OPERATION_OWNERSHIP_GATE | PASS | Slot singolo, cancellazione e vecchi completamenti preservati |
+| WEB_PRIVACY_GATE | PASS | Tripwire storage, download in chiaro e altre uscite invariati |
+| PROTECTED_CRYPTO_GATE | PASS | Motore e due suite identici; 96 + 58 test superati |
+| PROTECTED_FILES_GATE | PASS | SHA-256 dei 15 file protetti identici alla baseline di inizio missione |
+| CSP_PRESERVATION_GATE | PASS | Permessi, capacità e foglio stile identici; aggiornato il solo hash script |
+| BUILD_INTEGRITY_GATE | PASS | Artefatti canonici e deterministici, controlli normali e ottimizzati superati |
+| EXISTING_REGRESSION_GATE | PASS | Tutte le 457 intenzioni originali preservate |
+| PATCH_SCOPE_GATE | PASS | Soli tre sorgenti autorizzati e tre output canonici; nessun nuovo file |
+
+```text
+F01=RESOLVED
+F02=RESOLVED
+F03=RESOLVED
+ORIGINAL_TEST_INTENTIONS_PRESERVED=457/457
+NEW_REGRESSION_TESTS=88
+NODE_TESTS_PASSED=506
+PYTHON_TESTS_PASSED=39
+TOTAL_TESTS_PASSED=545
+TESTS_FAILED=0
+TESTS_SKIPPED=0
+TESTS_BLOCKED_BY_ENVIRONMENT=0
+M004_E2_R1_IMPLEMENTATION=PASS
+M004_E2_R2_READINESS=GO
+```
+
+Alla chiusura storica di M004-E2-R1, l'accettazione indipendente M004-E2-R2
+restava obbligatoria. Il relativo checkpoint deve essere riconciliato.
+Reachability e interazione in browser nativo erano allora **UNVERIFIED**,
+riservate a M004-F, successivamente qualificata nel perimetro documentato;
+non sono test bloccati della presente qualificazione automatica. Nessuna
+pretesa di cancellazione forense della memoria o autorizzazione al rilascio.
 
 Eseguire la suite:
 
@@ -422,6 +890,8 @@ riporta soltanto i file come sottotest:
     node core/cashflow.test.mjs
     node core/multi-account.test.mjs
     node core/document.test.mjs
+    node core/encrypted-document.test.mjs
+    node core/encrypted-document.crypto.test.mjs
     node core/presentation.test.mjs
 
 Non introdurre dati finanziari personali nel repository.
@@ -458,3 +928,189 @@ MIT — Copyright 2026 Giancarlo Cicellyn Comneno.
 
 CashFlow Studio è uno strumento di simulazione sperimentale.
 Non sostituisce la contabilità o la consulenza finanziaria professionale.
+
+## Qualificazione browser M004-F — evidenze accettate
+
+Checkpoint del 20 dicembre 2026.
+
+### Interoperabilità cifrata M004-F3
+
+PASS in entrambe le direzioni Local → Web e Web → Local, mediante
+download nativo, importazione con password, conferma nativa della
+sostituzione, confronto esatto dei documenti, valori finanziari e ordine
+dei movimenti preservati, cleanup delle password e degli artefatti.
+
+### Sicurezza comportamentale M004-F4
+
+Ambiente qualificato: Firefox/Linux, GeckoDriver, Web Crypto nativo,
+profili browser isolati, dati esclusivamente sintetici.
+
+| Campagna | Scenari | Gate accettati |
+|---|---:|---:|
+| M004-F4-C1-R14 — sicurezza documentale | 32 | 327/327 |
+| M004-F4-C2-C1 — ownership asincrona | 16 | 117/117 |
+| M004-F4-C2-D1 — gesti grafici | 28 | 200/200 |
+| M004-F4-C3-B4 — privacy | 2 | 23/23 |
+| Totale | 78 | 667/667 |
+
+Nelle campagne accettate: zero gate falliti e zero gate non eseguiti.
+
+C1 qualifica importazioni cifrate positive e negative, conferme,
+annullamenti, cleanup e riutilizzo dell'interfaccia, con percorsi non
+strumentati e strumentati.
+
+C2 qualifica ownership esclusiva, assenza di accodamento, annullamento
+durante lettura e crittografia, risultati tardivi, rilascio del blocco
+e invalidazione dei gesti grafici. La consegna dei risultati nativi
+è controllata nei test asincroni strumentati.
+
+C3 qualifica CSP, separazione delle capacità Local/Web, storage
+all'avvio, blocco delle operazioni Web in chiaro, importazione
+JSON e Smart Import, esportazione/importazione cifrata e reload.
+
+La prova clipboard C3 utilizza un evento sintetico con payload
+esplicito: verifica il vero handler applicativo, non la clipboard
+fisica del sistema. Il recupero della strumentazione B4 ha preservato
+i 23 gate originali. Analogamente, le correzioni della strumentazione
+C1-R14 non costituiscono modifiche dei sorgenti applicativi.
+
+### Limiti e stato di rilascio
+
+- Le evidenze browser sono distinte dai test automatici Node/Python.
+- Non si estende la qualificazione ad altri browser o sistemi operativi.
+- Non si dichiara cancellazione forense della memoria.
+- Non sono stati utilizzati dati finanziari personali.
+- Nessuna nuova dipendenza applicativa o infrastruttura.
+- La pubblicazione non è autorizzata da queste sole evidenze.
+- Il checkpoint M004-E2-R2 è riconciliato mediante accettazione
+  sostitutiva autorizzata, documentata nella chiusura R3.
+- Gli harness della campagna storica erano strumenti esterni
+  temporanei. Il tester R3 è conservato nel repository.
+
+```text
+M004_F3_GATE=PASS
+M004_F4_C1_GATE=PASS
+M004_F4_C2_ASYNC_GATE=PASS
+M004_F4_C2_GRAPH_GATE=PASS
+M004_F4_C3_GATE=PASS
+QUALIFIED_BROWSER_CASES=78
+QUALIFIED_BROWSER_GATES=667/667
+CLIPBOARD_EVIDENCE=SYNTHETIC_EVENT
+PHYSICAL_CLIPBOARD=NOT_TESTED
+RELEASE_AUTHORIZED=NO
+```
+
+## Chiusura M004 — qualificazione R3
+
+Checkpoint del 27 dicembre 2026.
+
+### Correzioni e qualificazione attuale
+
+- Validazione aritmetica consolidata dello Smart Import, sia in
+  anteprima sia alla conferma.
+- Commit transazionale, rollback e recupero controllato.
+- Contenimento delle eccezioni nelle operazioni documentali.
+- Isolamento delle risorse di download e delle operazioni concorrenti.
+
+| Evidenza | Risultato |
+|---|---|
+| Test Node | 530/530 |
+| Test Python | 39/39 |
+| Totale regressione automatica | 569/569 |
+| Record PASS distinti della campagna browser R3 | 38 |
+| Gate browser specifici R3 | 16 |
+| Build riproducibile | PASS |
+| Interoperabilità cifrata Local/Web | PASS |
+| Audit indipendente finale | PASS |
+| Security blocker identificati | 0 |
+| Correctness blocker identificati | 0 |
+
+I 38 record browser comprendono verifiche funzionali, controlli
+di cleanup e verdetti aggregati: non rappresentano 38 scenari
+indipendenti.
+
+I risultati automatici provengono dalla precedente regressione
+M004-R3-C1. L'audit finale ha riesaminato sorgenti, test ed evidenze
+senza rieseguire la suite.
+
+Le evidenze storiche M004-F (78 scenari, 667/667 gate) rimangono
+distinte dalla qualificazione R3. Non è stabilita l'equivalenza
+tra le due campagne, né l'identità dei rispettivi artefatti.
+
+### Riconciliazione M004-E2-R2
+
+L'accettazione indipendente storica non è stata recuperata.
+Il readiness GO storico non costituisce accettazione.
+
+Il 27 dicembre 2026 il responsabile del progetto ha autorizzato
+un'accettazione sostitutiva, sulla base delle correzioni R3,
+delle regressioni automatiche, della qualificazione browser
+attuale e dell'audit indipendente finale.
+
+Questa decisione riconcilia il checkpoint ai fini della chiusura
+M004 senza attribuire retroattivamente un PASS all'audit storico.
+
+### Evidenze riproducibili
+
+- [Tester browser](tests/browser/browser_test.py)
+- [Log della regressione](docs/qualification/M004/browser-regression.log)
+- [Fingerprint degli artefatti](docs/qualification/M004/artifacts.sha256)
+- [Audit indipendente](docs/qualification/M004/independent-audit.md)
+- [Provenienza dell'audit](docs/qualification/M004/audit-provenance.txt)
+- [Integrità delle evidenze](docs/qualification/M004/evidence.sha256)
+
+Ambiente: Linux, Python 3.14.4, Firefox 162.0,
+GeckoDriver 0.37.1. Nessuna dipendenza Python aggiuntiva.
+
+Dalla root del repository, con le asserzioni Python abilitate:
+
+```bash
+sha256sum -c docs/qualification/M004/evidence.sha256
+sha256sum -c docs/qualification/M004/artifacts.sha256
+mkdir -p tests/harness
+env -u PYTHONOPTIMIZE python3 -B tests/browser/browser_test.py
+```
+
+La directory tests/harness ospita le directory temporanee
+del tester, rimosse al termine dell'esecuzione.
+Il tester conservato è identico a quello qualificato.
+
+### Perimetro e limitazioni
+
+- Qualificazione browser attuale circoscritta a Firefox/Linux.
+- Copertura browser parziale, complementare ai test Node/Python.
+- Clipboard fisica e altri browser/sistemi operativi non qualificati.
+- La campagna attuale non riproduce integralmente gli scenari
+  asincroni e grafici storici.
+- I fallimenti persistenti di rendering e la chiusura tardiva
+  dei dialoghi dispongono di copertura VM.
+- Le verifiche di storage riguardano le condizioni osservate
+  e i metodi intercettati, non ogni possibile accesso.
+- Le verifiche di contenimento non coprono ogni possibile sink
+  diagnostico del browser.
+- Nessuna garanzia di cancellazione forense della memoria.
+- Hosting Web di produzione non qualificato: HTTPS effettivo
+  e header HTTP CSP coerenti con il manifest devono essere
+  verificati prima del relativo rilascio.
+- Nessuna pubblicazione autorizzata dalla chiusura tecnica.
+
+### Stato conclusivo
+
+```text
+M004_IMPLEMENTATION=PASS
+KNOWN_R3_DEFECTS=RESOLVED
+AUTOMATED_REGRESSION=569/569
+TARGETED_BROWSER_CAMPAIGN=PASS
+CURRENT_BROWSER_EVIDENCE=PARTIAL
+HISTORICAL_EVIDENCE_EQUIVALENCE=NOT_ESTABLISHED
+INDEPENDENT_AUDIT=PASS
+HISTORICAL_E2_R2_ACCEPTANCE=NOT_ESTABLISHED
+E2_R2_SUPERSEDING_ACCEPTANCE=AUTHORIZED
+E2_R2_CHECKPOINT=RECONCILED
+SECURITY_BLOCKERS_IDENTIFIED=0
+CORRECTNESS_BLOCKERS_IDENTIFIED=0
+QUALIFICATION_SCOPE=FIREFOX_LINUX
+PRODUCTION_WEB_DEPLOYMENT=NOT_QUALIFIED
+M004_STATE=CLOSED
+RELEASE_AUTHORIZED=NO
+```

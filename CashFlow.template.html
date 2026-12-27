@@ -419,7 +419,7 @@ kbd {
 </style>
 </head>
 <body>
-<main>
+<main id="workspaceControls">
 <header>
 <div class="gw-brand">GiadaWare</div>
 <h1>CashFlow Studio</h1>
@@ -537,10 +537,16 @@ I dati conservati non cambiano finché non premi Salva.</p>
 <button id="download" class="secondary">Esporta JSON (tutti)</button>
 <button id="downloadCSV" class="secondary">Esporta CSV (conto attivo)</button>
 <button id="upload" class="secondary">Importa dati</button>
+<button id="openEncrypted" class="secondary">Apri cifrato</button>
+<button id="saveEncrypted" class="secondary">Salva cifrato</button>
+<input id="encryptedFile" type="file" accept=".cashflow.enc" hidden>
 <small class="clipboardHint">oppure incolla con <kbd>Ctrl+V</kbd></small>
 <input id="file" type="file" accept=".json,.csv,application/json,text/csv,application/csv,text/plain,application/vnd.ms-excel" hidden>
 </div>
 <p id="storageStatus" class="notice" role="status"></p>
+<p id="encryptionStatus" role="status"></p>
+<small>Il workspace aperto esiste in chiaro nella memoria della pagina.
+Il download cifrato è una copia durevole sotto il tuo controllo.</small>
 <small id="backupInstructions">I dati rimangono sul computer.
 Conserva una copia JSON in un posto sicuro.</small>
 </section>
@@ -550,6 +556,26 @@ GiadaWare — CashFlow Studio<br>
 Born from real life. Built for real life.
 </footer>
 </main>
+
+<div role="status" aria-live="polite">
+<p id="operationStatus"></p>
+<button id="cancelOperation" type="button" hidden>Annulla operazione</button>
+</div>
+
+<dialog id="passwordDialog">
+<form id="passwordForm">
+<h2 id="passwordTitle">Password del documento</h2>
+<p>Usa una password forte e unica. Non esiste recupero della password.</p>
+<label>Password<input id="documentPassword" type="password" autocomplete="current-password" required></label>
+<label id="passwordConfirmationLabel">Conferma password<input id="documentPasswordConfirmation" type="password" autocomplete="new-password"></label>
+<p>La password è esatta: spazi e tab contano. Ritorni a capo non ammessi;
+un incolla su più righe viene rifiutato per intero.</p>
+<div class="actions">
+<button id="passwordSubmit" type="submit">Continua</button>
+<button id="passwordCancel" type="button" class="secondary">Annulla</button>
+</div>
+</form>
+</dialog>
 
 
 <dialog id="smartImportDialog">
@@ -620,6 +646,8 @@ __CASHFLOW_CORE__
 __MULTI_ACCOUNT_CORE__
 
 __DOCUMENT_CORE__
+
+__ENCRYPTED_DOCUMENT_CORE__
 const $ = id => document.getElementById(id);
 const KEY = "giadaware.cashflow.v2";
 const WEB_MEMORY_NOTICE = "Il workspace finanziario è solo in memoria. Ricaricando o chiudendo la pagina puoi perdere il lavoro.";
@@ -632,7 +660,7 @@ if(CAPABILITIES.edition === "web") {
     }
     $("storageHeading").textContent = "4. Dati della sessione";
     $("storageInstructions").textContent = WEB_MEMORY_NOTICE;
-    $("backupInstructions").textContent = "Persistenza nel browser e download in chiaro JSON/CSV non disponibili in questa edizione. Esportazione cifrata non ancora implementata.";
+    $("backupInstructions").textContent = "Persistenza nel browser e download in chiaro JSON/CSV non disponibili in questa edizione. Usa Salva cifrato e conserva il file scaricato: nessun salvataggio automatico.";
 }
 // BigInt is transient presentation data; documents and engine inputs stay Numbers.
 function exactCents(value) {
@@ -685,6 +713,333 @@ function requireWorkspaceReady() {
         throw new Error("Interfaccia non disponibile: ricarica la pagina prima di continuare.");
 }
 
+// One slot, no queue. Cancellation retains ownership while native work settles.
+let activeDocumentOperation = null;
+let passwordOperation = null;
+const encryptedUIAvailable = encryptedDocumentsAvailable();
+for(const id of ["openEncrypted", "saveEncrypted"])
+    $(id).disabled = !encryptedUIAvailable;
+$("encryptionStatus").textContent = encryptedUIAvailable
+    ? "Cifratura nativa disponibile. Password e chiavi non vengono conservate."
+    : "Operazioni cifrate disabilitate: serve un contesto sicuro e Web Crypto nativo compatibile. La simulazione resta disponibile; nessun fallback in chiaro.";
+
+function mutationAllowed() {
+    return !workspaceBlocked && activeDocumentOperation === null;
+}
+
+// Public document errors are registered at their trusted creation site.
+// Never inspect the message of an arbitrary caught exception.
+const documentFailureMessages = new WeakMap();
+
+function documentFailure(message) {
+    const error = new Error(message);
+    documentFailureMessages.set(error, message);
+    return error;
+}
+
+function documentFailureText(error, fallback) {
+    return documentFailureMessages.get(error) ?? fallback;
+}
+
+function requireOperationOwner(operation) {
+    requireWorkspaceReady();
+    if(!operation || activeDocumentOperation !== operation || operation.cancelled)
+        throw new Error("Operazione annullata o non più attiva.");
+}
+
+function operationMessage(operation, message) {
+    if(activeDocumentOperation === operation && !operation.cancelled)
+        $("operationStatus").textContent = message;
+}
+
+function beginDocumentOperation(message) {
+    if(!mutationAllowed()) return null;
+    const operation = {cancelled:false, running:false, passwordResolve:null};
+    activeDocumentOperation = operation;
+    clearGraphGesture();
+    $("workspaceControls").inert = true;
+    $("smartImportDialog").inert = true;
+    $("cancelOperation").hidden = false;
+    operationMessage(operation, message);
+    return operation;
+}
+
+function clearPasswordDialog(operation) {
+    if(passwordOperation !== null && passwordOperation !== operation) return true;
+    passwordOperation = null;
+    try {
+        $("documentPassword").value = "";
+        $("documentPasswordConfirmation").value = "";
+        if($("passwordDialog").open) $("passwordDialog").close();
+        return true;
+    } catch {
+        workspaceBlocked = true;
+        try { document.body.inert = true; } catch {}
+        operationMessage(operation, "Cleanup password non riuscito. Operazioni bloccate: ricarica la pagina.");
+        return false;
+    }
+}
+
+function finishDocumentOperation(operation) {
+    if(activeDocumentOperation !== operation) return;
+    try {
+        if(!operation.running && !operation.cancelled)
+            operationMessage(operation, "Operazione documento terminata.");
+        if(!clearPasswordDialog(operation)) return;
+        $("file").value = "";
+        $("encryptedFile").value = "";
+        $("cancelOperation").hidden = true;
+        // Never undo the fail-closed body protection or workspaceBlocked.
+        if(!workspaceBlocked) {
+            $("workspaceControls").inert = false;
+            $("smartImportDialog").inert = false;
+        }
+        activeDocumentOperation = null;
+    } catch {
+        // Cleanup failure must neither escape to the console nor unlock the UI.
+        workspaceBlocked = true;
+        try { document.body.inert = true; } catch {}
+        operationMessage(operation, "Cleanup non riuscito. Operazioni bloccate: ricarica la pagina.");
+    }
+}
+
+function cancelDocumentOperation(message = "Operazione annullata. Lo slot si libera quando il lavoro già avviato termina.") {
+    const operation = activeDocumentOperation;
+    if(!operation || operation.cancelled) return;
+    operation.cancelled = true;
+    $("operationStatus").textContent = message;
+    const resolve = operation.passwordResolve;
+    operation.passwordResolve = null;
+    clearPasswordDialog(operation);
+    resolve?.(null);
+    if(!operation.running && !operation.waitingPicker) finishDocumentOperation(operation);
+}
+
+$("cancelOperation").onclick = () => cancelDocumentOperation();
+$("passwordCancel").onclick = () => cancelDocumentOperation();
+$("passwordDialog").oncancel = event => {
+    event.preventDefault();
+    cancelDocumentOperation();
+};
+$("passwordDialog").onclose = () => {
+    // A queued close event from an earlier use must not cancel a reopened dialog.
+    if(passwordOperation && !$("passwordDialog").open) cancelDocumentOperation();
+};
+document.addEventListener("keydown", event => {
+    if(event.key === "Escape" && activeDocumentOperation) {
+        event.preventDefault();
+        cancelDocumentOperation();
+    }
+});
+
+function requestDocumentPassword(operation, exporting) {
+    requireOperationOwner(operation);
+    passwordOperation = operation;
+    $("documentPassword").value = "";
+    $("documentPasswordConfirmation").value = "";
+    $("documentPassword").autocomplete = exporting ? "new-password" : "current-password";
+    $("passwordConfirmationLabel").hidden = !exporting;
+    $("documentPasswordConfirmation").required = exporting;
+    $("passwordSubmit").disabled = false;
+    $("passwordTitle").textContent = exporting ? "Salva cifrato" : "Apri cifrato";
+    operation.exporting = exporting;
+    operationMessage(operation, "In attesa della password. Puoi annullare.");
+    return new Promise(resolve => {
+        operation.passwordResolve = resolve;
+        $("passwordDialog").showModal();
+        $("documentPassword").focus();
+    });
+}
+
+$("passwordForm").onsubmit = event => {
+    event.preventDefault();
+    const operation = passwordOperation;
+    if(!operation || activeDocumentOperation !== operation || operation.cancelled ||
+       !operation.passwordResolve) return;
+    try {
+        const password = $("documentPassword").value;
+        const confirmation = $("documentPasswordConfirmation").value;
+        if(operation.exporting && password !== confirmation) {
+            cancelDocumentOperation("Password non corrispondenti. Operazione annullata.");
+            return;
+        }
+        $("passwordSubmit").disabled = true;
+        const resolve = operation.passwordResolve;
+        operation.passwordResolve = null;
+        const cleared = clearPasswordDialog(operation);
+        resolve(cleared ? password : null);
+    } catch {
+        cancelDocumentOperation("Richiesta della password non riuscita. Operazione annullata.");
+    }
+};
+for(const id of ["documentPassword", "documentPasswordConfirmation"]) {
+    // Native password inputs strip CR/LF: reject the entire paste before that
+    // sanitization can silently turn it into a different password. No maxlength.
+    $(id).onpaste = event => {
+        try {
+            if(/[\r\n]/.test(event.clipboardData?.getData("text/plain") || "")) {
+                event.preventDefault();
+                cancelDocumentOperation("Password su più righe rifiutata per intero. Operazione annullata.");
+            }
+        } catch {
+            event.preventDefault();
+            cancelDocumentOperation("Lettura della password incollata non riuscita. Operazione annullata.");
+        }
+    };
+}
+
+function chooseDocumentFile(encrypted) {
+    if(encrypted && !encryptedUIAvailable) return;
+    const operation = beginDocumentOperation("In attesa del file. Puoi annullare.");
+    if(!operation) return;
+    operation.encrypted = encrypted;
+    operation.waitingPicker = true;
+    try { $(encrypted ? "encryptedFile" : "file").click(); }
+    catch(error) {
+        operation.running = true;
+        operationMessage(operation, encrypted
+            ? "Apertura cifrata non riuscita: selezione del file non disponibile."
+            : "Selezione del file non riuscita.");
+        finishDocumentOperation(operation);
+    }
+}
+
+for(const [id, encrypted] of [["file",false], ["encryptedFile",true]]) {
+    $(id).oncancel = () => {
+        const operation = activeDocumentOperation;
+        if(operation && !operation.running && operation.encrypted === encrypted) {
+            operation.waitingPicker = false;
+            cancelDocumentOperation();
+            finishDocumentOperation(operation);
+        }
+    };
+}
+
+$("openEncrypted").onclick = () => chooseDocumentFile(true);
+$("encryptedFile").onchange = async () => {
+    if(!encryptedUIAvailable) return;
+    const operation = activeDocumentOperation ?? beginDocumentOperation("Lettura del file cifrato…");
+    if(!operation || operation.running || operation.encrypted === false) return;
+    operation.waitingPicker = false;
+    if(operation.cancelled) { finishDocumentOperation(operation); return; }
+    operation.running = true;
+    operation.encrypted = true;
+    // These messages describe the stage we entered, never exception contents.
+    let failureMessage = "Apertura cifrata non riuscita: lettura del file non riuscita.";
+    try {
+        requireOperationOwner(operation);
+        const file = $("encryptedFile").files[0];
+        if(!file) { cancelDocumentOperation(); return; }
+        if(!Number.isSafeInteger(file.size) || file.size < 0 ||
+           file.size > ENCRYPTED_DOCUMENT_LIMITS.envelopeBytes) {
+            failureMessage = "Apertura cifrata non riuscita: file troppo grande o dimensione non valida.";
+            throw new Error();
+        }
+        operationMessage(operation, "Lettura del file cifrato…");
+        // Slice bounds the acquisition even if the file source changes.
+        const buffer = await file.slice(0, ENCRYPTED_DOCUMENT_LIMITS.envelopeBytes).arrayBuffer();
+        requireOperationOwner(operation);
+        failureMessage = "Apertura cifrata non riuscita: dimensione del file cifrato non valida.";
+        if(buffer.byteLength !== file.size || buffer.byteLength > ENCRYPTED_DOCUMENT_LIMITS.envelopeBytes)
+            throw new Error();
+        failureMessage = "Apertura cifrata non riuscita: file o envelope cifrato non valido.";
+        const text = new TextDecoder("utf-8", {fatal:true, ignoreBOM:true}).decode(buffer);
+        const envelope = parseEncryptedEnvelope(text);
+        failureMessage = "Apertura cifrata non riuscita: richiesta della password non disponibile.";
+        let password = await requestDocumentPassword(operation, false);
+        requireOperationOwner(operation);
+        operationMessage(operation, "Decifratura in corso… Puoi annullare.");
+        // The frozen engine API does not separate authentication and subsequent
+        // plaintext validation errors. Do not infer either from exception text.
+        failureMessage = "Apertura cifrata non riuscita: password errata, decifratura non riuscita o documento finanziario non valido.";
+        let decrypted;
+        try { decrypted = await decryptDocument(envelope, password); }
+        finally { password = null; }
+        requireOperationOwner(operation);
+        failureMessage = "Apertura cifrata non riuscita: documento finanziario decifrato non utilizzabile.";
+        const prepared = prepareDocument(decrypted);
+        failureMessage = "Apertura cifrata non riuscita: conferma della sostituzione non disponibile.";
+        if(!confirm("Vuoi sostituire tutti i dati visualizzati con il documento cifrato?")) {
+            cancelDocumentOperation("Sostituzione annullata.");
+            return;
+        }
+        requireOperationOwner(operation);
+        failureMessage = "Apertura cifrata non riuscita: sostituzione o ripristino dell'interfaccia non riuscito.";
+        commitPreparedDocument(prepared, operation);
+        operationMessage(operation, "Documento cifrato aperto. Nessun salvataggio automatico.");
+    } catch {
+        operationMessage(operation, workspaceBlocked
+            ? "Apertura cifrata non riuscita: interfaccia bloccata. Ricarica la pagina."
+            : failureMessage);
+    } finally { finishDocumentOperation(operation); }
+};
+
+$("saveEncrypted").onclick = async () => {
+    if(!encryptedUIAvailable) return;
+    const operation = beginDocumentOperation("Preparazione della copia cifrata…");
+    if(!operation) return;
+    operation.running = true;
+    operation.encrypted = true;
+    let failureMessage = "Salvataggio cifrato non riuscito: verifica il workspace e premi Aggiorna disponibilità prima di continuare.";
+    try {
+        // Authoritative normalization produces a detached coherent snapshot
+        // before any async boundary, without changing the open workspace.
+        const snapshot = normalizeDocument(readWorkspace());
+        failureMessage = "Salvataggio cifrato non riuscito: richiesta della password non disponibile.";
+        let password = await requestDocumentPassword(operation, true);
+        requireOperationOwner(operation);
+        operationMessage(operation, "Cifratura in corso… Puoi annullare.");
+        failureMessage = "Salvataggio cifrato non riuscito: password non valida o cifratura nativa non riuscita.";
+        let envelope;
+        try { envelope = await encryptDocument(snapshot, password); }
+        finally { password = null; }
+        requireOperationOwner(operation);
+        failureMessage = "Salvataggio cifrato non riuscito: envelope prodotto non valido.";
+        parseEncryptedEnvelope(envelope);
+        failureMessage = "Salvataggio cifrato non riuscito: preparazione del download non riuscita.";
+        downloadDocument(envelope, "application/vnd.cashflow.encrypted+json", "document.cashflow.enc", operation);
+        if(!operation.downloadCleanupFailed)
+            operationMessage(operation, "Download cifrato avviato. Verifica e conserva il file scaricato.");
+    } catch {
+        operationMessage(operation, workspaceBlocked
+            ? "Salvataggio cifrato non riuscito: interfaccia bloccata. Ricarica la pagina."
+            : failureMessage);
+    } finally { finishDocumentOperation(operation); }
+};
+
+function downloadDocument(text, type, filename, operation) {
+    requireOperationOwner(operation);
+    let url = null, link = null;
+    try {
+        const blob = new Blob([text], {type});
+        url = URL.createObjectURL(blob);
+        link = document.createElement("a");
+        link.href = url;
+        link.download = filename;
+        document.body.append(link);
+        link.click();
+        const preparedURL = url;
+        setTimeout(() => {
+            try { URL.revokeObjectURL(preparedURL); }
+            catch {
+                operation.downloadCleanupFailed = true;
+                // A delayed cleanup must never throw or affect a newer owner.
+                try {
+                    if(operation.encrypted) {
+                        operationMessage(operation, "Salvataggio cifrato non riuscito: rilascio del download non riuscito.");
+                    } else if(activeDocumentOperation === operation && !operation.cancelled) {
+                        status("Esportazione non riuscita: rilascio del download non riuscito.");
+                    }
+                } catch {}
+            }
+        }, 1000);
+        url = null;
+    } finally {
+        try { link?.remove(); }
+        finally { if(url !== null) URL.revokeObjectURL(url); }
+    }
+}
+
 // Native date inputs accept positive years only; the pure contract accepts 0000.
 function nativeDateRepresentable(date) {
     return !date.startsWith("0000-");
@@ -706,6 +1061,7 @@ function cancelEdit(){
 }
 
 function editMovement(index){
+    if(!mutationAllowed()) return;
     requireWorkspaceReady();
     const event = events[index];
     if(!movementEditable(event)){
@@ -722,13 +1078,12 @@ function editMovement(index){
     $("eventLabel").focus();
 }
 
-$("cancelEdit").onclick = cancelEdit;
+$("cancelEdit").onclick = () => { if(mutationAllowed()) cancelEdit(); };
 let accounts = [];
 let selectedAccount = 0;
 let totalView = false;
 
-function captureAccounts() {
-    const current = readData();
+function captureAccounts(current = readData()) {
     forecast(current);
 
     const next = accounts.map((a,i) => ({
@@ -770,6 +1125,7 @@ function showAccount(index, strict = false) {
 }
 
 function accountAction(action) {
+    if(!mutationAllowed()) return;
     try {
         requireWorkspaceReady();
         syncAccounts();
@@ -840,14 +1196,29 @@ function prepareDocument(data) {
     const prepared = normalizeDocument(data);
     const {start,end} = prepared.accounts[0].data;
     if(!nativeDateRepresentable(start) || !nativeDateRepresentable(end))
-        throw new Error("Periodo non rappresentabile: i controlli data non supportano l'anno zero (0000). Il workspace non è stato sostituito.");
+        throw documentFailure("Periodo non rappresentabile: i controlli data non supportano l'anno zero (0000). Il workspace non è stato sostituito.");
     return prepared;
 }
 
 // Accepts only a candidate returned by preparation. This boundary is also usable
 // by a future decrypted import. No storage writes belong to replacement.
-function commitPreparedDocument(prepared) {
+function commitPreparedDocument(prepared, operation = null) {
+    commitWorkspaceChange(operation, () => {
+        accounts = prepared.accounts;
+        selectedDay = drag = chartPress = null;
+        showAccount(0, true);
+        smartImportSession = null;
+        if($("smartImportDialog").open) $("smartImportDialog").close();
+    },
+    "Sostituzione non riuscita; workspace precedente ripristinato.",
+    "Sostituzione non riuscita. Modello precedente conservato; ripristino dell'interfaccia non riuscito. Operazioni bloccate: ricarica la pagina.");
+}
+
+// Shared transactional boundary for validated workspace changes.
+function commitWorkspaceChange(operation, apply, rollbackMessage, blockedMessage) {
     requireWorkspaceReady();
+    if(activeDocumentOperation !== operation || operation?.cancelled)
+        throw new Error("Un'altra operazione documento è attiva.");
     const previous = {
         accounts, events, selectedAccount, totalView, appliedAvailability,
         editingIndex, selectedDay, lastResult, drag, chartPress, smartImportSession
@@ -858,6 +1229,8 @@ function commitPreparedDocument(prepared) {
     const editText = $("submitMovement").textContent;
     const editHidden = $("cancelEdit").hidden;
     const importOpen = $("smartImportDialog").open;
+    const storageText = $("storageStatus").textContent;
+    const storageClass = $("storageStatus").className;
     const focused = document.activeElement;
     const selection = focused && [focused.selectionStart,focused.selectionEnd];
 
@@ -867,11 +1240,7 @@ function commitPreparedDocument(prepared) {
           smartImportSession} = previous);
     }
     try {
-        accounts = prepared.accounts;
-        selectedDay = drag = chartPress = null;
-        showAccount(0, true);
-        smartImportSession = null;
-        if($("smartImportDialog").open) $("smartImportDialog").close();
+        apply();
     } catch(error) {
         restoreModel();
         try {
@@ -884,6 +1253,8 @@ function commitPreparedDocument(prepared) {
             renderAccounts();
             renderEvents(true);
             calculate(true);
+            $("storageStatus").textContent = storageText;
+            $("storageStatus").className = storageClass;
             if(importOpen && !$("smartImportDialog").open)
                 $("smartImportDialog").showModal();
             focused?.focus();
@@ -893,13 +1264,12 @@ function commitPreparedDocument(prepared) {
             // The old model stays authoritative even if the DOM cannot recover.
             restoreModel();
             workspaceBlocked = true;
-            const message = "Sostituzione non riuscita. Modello precedente conservato; ripristino dell'interfaccia non riuscito. Operazioni bloccate: ricarica la pagina. " + recoveryError.message;
             try { document.body.inert = true; } catch(ignore) {}
-            alert(message);
-            throw new Error(message);
+            alert(blockedMessage);
+            throw documentFailure(blockedMessage);
         }
         restoreModel();
-        throw new Error("Sostituzione non riuscita; workspace precedente ripristinato. " + error.message);
+        throw documentFailure(rollbackMessage);
     }
 }
 let lastResult = null;
@@ -984,6 +1354,7 @@ function renderDailyDetails(){
 }
 
 function setBudget(cents) {
+    if(!mutationAllowed()) return;
     requireWorkspaceReady();
     if(!Number.isSafeInteger(cents)) return;
     if(availabilityPending()) return;
@@ -1015,6 +1386,7 @@ function graphBudgetCents(daily,pixels,centsPerPixel) {
 }
 
 $("chart").onpointerdown = e => {
+    if(!mutationAllowed()) return;
     chartPress = null;
 
     if(lastResult && e.button === 0){
@@ -1064,6 +1436,7 @@ $("chart").onpointerdown = e => {
 };
 
 $("chart").onpointermove = e => {
+    if(!mutationAllowed()) return;
     if(chartPress && chartPress.pointer === e.pointerId){
         if(Math.hypot(
             e.clientX-chartPress.x,
@@ -1079,23 +1452,29 @@ $("chart").onpointermove = e => {
     ));
 };
 
+// Transient cleanup is safe while locked and never changes financial values.
+function clearGraphGesture() {
+    const pointers = new Set([drag?.pointer, chartPress?.pointer]);
+    drag = chartPress = null;
+    for(const pointer of pointers) {
+        if(pointer === undefined) continue;
+        try { $("chart").releasePointerCapture(pointer); }
+        catch { /* Capture may already be lost or the pointer may be inactive. */ }
+    }
+}
+
 $("chart").onpointerup = e => {
-    if(chartPress &&
-       chartPress.pointer === e.pointerId &&
-       !chartPress.moved){
-        selectedDay = chartPress.date;
+    const press = chartPress;
+    clearGraphGesture();
+    if(!mutationAllowed()) return;
+    if(press && press.pointer === e.pointerId && !press.moved){
+        selectedDay = press.date;
         renderDailyDetails();
     }
-
-    chartPress = null;
-    drag = null;
 };
 
 $("chart").onpointercancel =
-$("chart").onlostpointercapture = () => {
-    chartPress = null;
-    drag = null;
-};
+$("chart").onlostpointercapture = clearGraphGesture;
 
 let appliedAvailability = null;
 const availabilityFields = ["initial","daily","start","end"];
@@ -1144,6 +1523,7 @@ function requireAppliedAvailability() {
 }
 
 function applyAvailability() {
+    if(!mutationAllowed()) return;
     try {
         requireWorkspaceReady();
         const draft = draftAvailability();
@@ -1272,6 +1652,7 @@ function renderEvents(strict = false) {
         button.textContent = "Rimuovi";
         button.className = "secondary";
         button.onclick = () => {
+    if(!mutationAllowed()) return;
             requireWorkspaceReady();
             cancelEdit();
             events.splice(i,1);
@@ -1417,10 +1798,11 @@ function calculate(strict = false) {
 }
 
 for(const id of availabilityFields)
-    $(id).addEventListener("input",refreshAvailabilityStatus);
+    $(id).addEventListener("input", () => { if(mutationAllowed()) refreshAvailabilityStatus(); });
 
 $("movementForm").onsubmit = e => {
     e.preventDefault();
+    if(!mutationAllowed()) return;
     try {
         requireWorkspaceReady();
         const amount = parseMoney($("eventAmount").value);
@@ -1447,6 +1829,7 @@ $("movementForm").onsubmit = e => {
 };
 
 $("useBudget").onclick = () => {
+    if(!mutationAllowed()) return;
     if(!totalView && lastResult && lastResult.baselineFeasible){
         setBudget(lastResult.sustainableDaily);
     }
@@ -1457,45 +1840,51 @@ function status(message){
 }
 
 $("save").onclick = () => {
+    if(!mutationAllowed()) return;
     if(!CAPABILITIES.plaintextStorage) { status(WEB_MEMORY_NOTICE); return; }
+    const operation = beginDocumentOperation("Operazione documento in corso…");
+    if(!operation) return;
     try {
         const data = readWorkspace();
         localStorage.setItem(KEY,serializeDocument(data));
         status("Dati salvati sul computer.");
-    } catch(error){
-        status("Salvataggio non riuscito. Usa Esporta JSON. "+error.message);
-    }
+    } catch{
+        status("Salvataggio non riuscito. Usa Esporta JSON.");
+    } finally { finishDocumentOperation(operation); }
 };
 
 $("restore").onclick = () => {
+    if(!mutationAllowed()) return;
     if(!CAPABILITIES.plaintextStorage) { status(WEB_MEMORY_NOTICE); return; }
+    const operation = beginDocumentOperation("Operazione documento in corso…");
+    if(!operation) return;
     try {
         const text = localStorage.getItem(KEY);
         if(!text){status("Nessun dato salvato.");return;}
         const prepared = prepareDocument(parseDocument(text, {textLimit:null}));
         if(confirm("Vuoi abbandonare le modifiche non salvate?")){
-            commitPreparedDocument(prepared);
+            commitPreparedDocument(prepared, operation);
             status("Dati salvati ripristinati.");
         }
-    } catch(error){status(error.message);}
+    } catch(error){
+        status(documentFailureText(error,
+            "Ripristino non riuscito: archivio non valido o non disponibile."));
+    } finally { finishDocumentOperation(operation); }
 };
 
 $("download").onclick = () => {
-    if(!CAPABILITIES.plaintextExport) { status("Download in chiaro non disponibile. Esportazione cifrata non ancora implementata."); return; }
+    if(!mutationAllowed()) return;
+    if(!CAPABILITIES.plaintextExport) { status("Download in chiaro non disponibile. Usa Salva cifrato."); return; }
+    const operation = beginDocumentOperation("Operazione documento in corso…");
+    if(!operation) return;
     try {
         const data = readWorkspace();
-        const blob = new Blob(
-            [serializeDocument(data)],
-            {type:"application/json"}
-        );
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement("a");
-        link.href = url;
-        link.download = "CashFlow-"+iso(new Date())+".json";
-        link.click();
-        setTimeout(()=>URL.revokeObjectURL(url),1000);
-        status("Copia JSON preparata.");
-    } catch(error){status(error.message);}
+        downloadDocument(serializeDocument(data), "application/json", "CashFlow-"+iso(new Date())+".json", operation);
+        if(!operation.downloadCleanupFailed)
+            status("Copia JSON preparata.");
+    } catch {
+        status("Esportazione JSON non riuscita. Verifica il workspace e la disponibilità.");
+    } finally { finishDocumentOperation(operation); }
 };
 
 
@@ -1725,7 +2114,7 @@ function parseSmartMovements(rows,columns){
 
         } catch(error){
             throw new Error(
-                "Riga "+(i+1)+": "+error.message
+                "Riga "+(i+1)+": movimento non valido."
             );
         }
     }
@@ -1766,25 +2155,22 @@ function exportCSV(data){
 }
 
 $("downloadCSV").onclick = () => {
-    if(!CAPABILITIES.plaintextExport) { status("Download in chiaro non disponibile. Esportazione cifrata non ancora implementata."); return; }
+    if(!mutationAllowed()) return;
+    if(!CAPABILITIES.plaintextExport) { status("Download in chiaro non disponibile. Usa Salva cifrato."); return; }
+    const operation = beginDocumentOperation("Operazione documento in corso…");
+    if(!operation) return;
     try {
         requireAppliedAvailability();
         const data = readData();
-        const blob = new Blob(
-            [exportCSV(data)],
-            {type:"text/csv;charset=utf-8"}
-        );
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement("a");
-        link.href = url;
-        link.download = "CashFlow-"+iso(new Date())+".csv";
-        link.click();
-        setTimeout(()=>URL.revokeObjectURL(url),1000);
-        status("Movimenti del conto selezionato esportati.");
-    } catch(error){status(error.message);}
+        downloadDocument(exportCSV(data), "text/csv;charset=utf-8", "CashFlow-"+iso(new Date())+".csv", operation);
+        if(!operation.downloadCleanupFailed)
+            status("Movimenti del conto selezionato esportati.");
+    } catch {
+        status("Esportazione CSV non riuscita. Verifica il conto e la disponibilità.");
+    } finally { finishDocumentOperation(operation); }
 };
 
-$("upload").onclick = () => $("file").click();
+$("upload").onclick = () => chooseDocumentFile(false);
 
 
 
@@ -1806,7 +2192,8 @@ function smartSelectedColumns(){
     );
 }
 
-function refreshSmartPreview(){
+function refreshSmartPreview(operation = null){
+    if(workspaceBlocked || activeDocumentOperation !== operation || operation?.cancelled) return;
     const preview = $("smartImportPreview");
     const summary = $("smartImportSummary");
     const confirmButton = $("smartImportConfirm");
@@ -1826,11 +2213,11 @@ function refreshSmartPreview(){
             );
 
         if(!imported.length)
-            throw new Error("Nessun movimento finanziario riconosciuto.");
+            throw documentFailure("Nessun movimento finanziario riconosciuto.");
 
         const current = readData();
 
-        forecast({
+        captureAccounts({
             ...current,
             events:[...events,...imported]
         });
@@ -1871,12 +2258,13 @@ function refreshSmartPreview(){
         confirmButton.disabled = false;
 
     } catch(error){
-        summary.textContent = error.message;
+        summary.textContent = documentFailureText(error,
+            "Importazione non valida: verifica i dati e i limiti aritmetici.");
         summary.className = "notice bad";
     }
 }
 
-function openSmartImport(text){
+function openSmartImport(text, operation){
     const table = readSmartTable(text);
     const headers = table.rows[0];
     const detected = detectSmartColumns(headers);
@@ -1913,64 +2301,82 @@ function openSmartImport(text){
         "Formato: "+table.format+
         " · Conto: "+accounts[selectedAccount].name;
 
-    refreshSmartPreview();
+    refreshSmartPreview(operation);
     $("smartImportDialog").showModal();
 }
 
 for(const id of Object.values(smartFields))
-    $(id).onchange = refreshSmartPreview;
+    $(id).onchange = () => refreshSmartPreview();
 
 $("smartImportConfirm").onclick = () => {
+    const operation = beginDocumentOperation("Importazione movimenti in corso…");
+    if(!operation) return;
     try {
         requireAppliedAvailability();
 
         if(!smartImportSession ||
            smartImportSession.account !== selectedAccount)
-            throw new Error("Conto di destinazione cambiato.");
+            throw documentFailure("Conto di destinazione cambiato.");
 
-        refreshSmartPreview();
+        refreshSmartPreview(operation);
 
         const imported = smartImportSession.events;
 
         if(!imported || !imported.length)
-            throw new Error("Importazione non valida.");
+            throw documentFailure("Importazione non valida.");
 
         const next = [...events,...imported];
 
-        forecast({...readData(),events:next});
+        captureAccounts({...readData(),events:next});
 
-        cancelEdit();
-        events = next;
+        commitWorkspaceChange(operation, () => {
+            cancelEdit();
+            events = next;
 
-        renderEvents();
-        calculate();
+            renderEvents(true);
+            calculate(true);
 
-        $("smartImportDialog").close();
+            $("smartImportDialog").close();
 
-        status(
-            imported.length+
-            " movimenti importati. " + (CAPABILITIES.plaintextStorage
-                ? "Premi Salva per conservarli." : WEB_MEMORY_NOTICE)
-        );
+            status(
+                imported.length+
+                " movimenti importati. " + (CAPABILITIES.plaintextStorage
+                    ? "Premi Salva per conservarli." : WEB_MEMORY_NOTICE)
+            );
+        },
+        "Importazione non riuscita; workspace precedente ripristinato.",
+        "Importazione non riuscita. Modello precedente conservato; ripristino dell'interfaccia non riuscito. Operazioni bloccate: ricarica la pagina.");
 
     } catch(error){
-        $("smartImportSummary").textContent = error.message;
+        $("smartImportSummary").textContent = documentFailureText(error,
+            "Importazione non riuscita: verifica i dati e la disponibilità.");
         $("smartImportSummary").className = "notice bad";
     }
+    finally { finishDocumentOperation(operation); }
 };
 
-$("smartImportCancel").onclick = () =>
-    $("smartImportDialog").close();
+$("smartImportCancel").onclick = () => {
+    if(mutationAllowed()) $("smartImportDialog").close();
+};
 
 $("smartImportDialog").onclose = () => {
     if(!$("smartImportDialog").open) smartImportSession = null;
 };
 
 function importText(rawText){
+    requireWorkspaceReady();
+    const operation = beginDocumentOperation("Importazione in corso…");
+    if(!operation) throw new Error("Operazione documento non disponibile.");
+    try { importAcquiredText(rawText, operation); }
+    finally { finishDocumentOperation(operation); }
+}
+
+function importAcquiredText(rawText, operation){
+    requireOperationOwner(operation);
     requireAppliedAvailability();
 
     if(rawText.length > IMPORT_TEXT_LIMIT_CODE_UNITS)
-        throw new Error("Dati troppo grandi.");
+        throw documentFailure("Dati troppo grandi.");
 
     let text = rawText.replace(/^\uFEFF/,"").trim();
 
@@ -1982,38 +2388,50 @@ function importText(rawText){
         text = fenced[1].trim();
 
     if(!text)
-        throw new Error("Nessun dato da importare.");
+        throw documentFailure("Nessun dato da importare.");
 
     if(/^[{\[]/.test(text)){
         const prepared = prepareDocument(parseDocument(text));
 
         if(confirm("Vuoi sostituire tutti i dati visualizzati?")){
-            commitPreparedDocument(prepared);
+            commitPreparedDocument(prepared, operation);
             status("JSON importato. " + (CAPABILITIES.plaintextStorage
                 ? "Premi Salva per conservarlo." : WEB_MEMORY_NOTICE));
         }
     } else {
-        openSmartImport(text);
+        openSmartImport(text, operation);
     }
 }
 
 $("file").onchange = async () => {
+    const operation = activeDocumentOperation ?? beginDocumentOperation("Lettura del file…");
+    if(!operation || operation.running || operation.encrypted === true) return;
+    operation.waitingPicker = false;
+    if(operation.cancelled) { finishDocumentOperation(operation); return; }
+    operation.running = true;
     try {
+        requireOperationOwner(operation);
         const file = $("file").files[0];
-        if(!file) return;
+        if(!file) { cancelDocumentOperation(); return; }
         if(file.size > IMPORT_FILE_LIMIT_BYTES)
-            throw new Error("File troppo grande.");
-
-        importText(await file.text());
+            throw documentFailure("File troppo grande.");
+        const text = await file.text();
+        requireOperationOwner(operation);
+        importAcquiredText(text, operation);
+        operationMessage(operation, "File elaborato.");
     } catch(error){
-        status("Importazione non riuscita: "+error.message);
-        alert("Importazione non riuscita: "+error.message);
-    } finally {
-        $("file").value = "";
-    }
+        if(activeDocumentOperation === operation && !operation.cancelled) {
+            const message = "Importazione non riuscita: " +
+                documentFailureText(error, "lettura del file o dati non validi.");
+            operationMessage(operation, message);
+            status(message);
+            alert(message);
+        }
+    } finally { finishDocumentOperation(operation); }
 };
 
 document.addEventListener("paste", event => {
+    if(!mutationAllowed()) return;
     const target = event.target;
 
     if(target instanceof Element &&
@@ -2021,16 +2439,17 @@ document.addEventListener("paste", event => {
         target.isContentEditable))
         return;
 
-    const text = event.clipboardData?.getData("text/plain");
-    if(!text?.trim()) return;
-
-    event.preventDefault();
-
     try {
+        const text = event.clipboardData?.getData("text/plain");
+        if(!text?.trim()) return;
+
+        event.preventDefault();
         importText(text);
     } catch(error){
-        status("Importazione non riuscita: "+error.message);
-        alert("Importazione non riuscita: "+error.message);
+        const message = "Importazione non riuscita: " +
+            documentFailureText(error, "lettura della clipboard o dati non validi.");
+        status(message);
+        alert(message);
     }
 });
 
@@ -2059,7 +2478,7 @@ if(CAPABILITIES.plaintextStorage) {
             status("Inserisci i tuoi dati per cominciare.");
         }
     } catch(error){
-        status("Archivio locale non disponibile o non valido. Usa i file JSON. " + error.message);
+        status("Archivio locale non disponibile o non valido. Usa i file JSON.");
     }
 } else {
     status(WEB_MEMORY_NOTICE);

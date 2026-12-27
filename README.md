@@ -7,8 +7,8 @@ Personal & Family Cash Flow Simulator
 ## Stato
 
 - Fondazione: 2026-12-05
-- Versione: 0.3 — KISS Edition
-- Fase: M003 e M004-C chiuse; M004-E1 crittografica indipendente PASS; M004-E2-R1 implementata; interoperabilità M004-F3 e qualificazione M004-F4 PASS su Firefox/Linux (667/667 gate F4). Checkpoint indipendente M004-E2-R2 da riconciliare. Chiusura complessiva M004 in preparazione.
+- Versione candidata: 0.4.0 — KISS Edition
+- Fase: M003 e M004 chiuse. Qualificazione tecnica della candidata 0.4.0 completata: 569/569 test automatici e 38 record PASS browser su Firefox/Linux. Pubblicazione in preparazione.
 - Dipendenze applicative esterne: zero
 - Infrastruttura: nessuna
 
@@ -901,7 +901,32 @@ Non introdurre dati finanziari personali nel repository.
 KEEP IT SIMPLER!
 
 
-## KISS Edition 0.3
+## KISS Edition 0.4 — candidata al rilascio
+
+- Precisione monetaria al centesimo.
+- Edizioni Locale e Web generate da un unico template.
+- Apertura e salvataggio di documenti cifrati autenticati.
+- Interoperabilità documentale cifrata tra le due edizioni.
+- Validazione consolidata dello Smart Import.
+- Sostituzione transazionale del workspace e rollback.
+- Contenimento delle eccezioni e isolamento delle operazioni.
+- Build riproducibile e metadati CSP deterministici.
+
+La distribuzione autonoma dell'edizione Locale ha superato
+la qualificazione tecnica prevista per la release 0.4.0.
+
+Evidenze: [qualificazione della release](docs/qualification/v0.4.0/qualification.md).
+
+L'edizione Web rimane sperimentale. La distribuzione online
+richiede la verifica dell'effettiva consegna HTTPS e degli
+header HTTP CSP.
+
+La qualificazione browser è circoscritta a Firefox/Linux.
+Non si garantisce la cancellazione forense della memoria.
+La perdita della password può rendere irrecuperabile il documento;
+password deboli espongono a tentativi di decifrazione offline.
+
+## KISS Edition 0.3 — storico
 
 - Identità visiva GiadaWare.
 - Calendario con giorni della settimana e giornata corrente.
@@ -916,6 +941,7 @@ KEEP IT SIMPLER!
 Le versioni precedenti sono conservate:
 - CashFlow.html — Christmas Edition 0.1.
 - CashFlow-0.2.html — Papa's Edition 0.2.
+- CashFlow-0.3.html — KISS Edition 0.3.
 
 
 ## Download
@@ -1004,6 +1030,12 @@ RELEASE_AUTHORIZED=NO
 
 Checkpoint del 27 dicembre 2026.
 
+Questa sezione documenta la baseline M004 precedente
+all'aggiornamento della versione applicativa a 0.4.
+Gli artefatti qualificati sono conservati nel commit `f5946ea`.
+I risultati seguenti non costituiscono automaticamente
+qualificazione degli artefatti rigenerati per la release.
+
 ### Correzioni e qualificazione attuale
 
 - Validazione aritmetica consolidata dello Smart Import, sia in
@@ -1062,7 +1094,10 @@ M004 senza attribuire retroattivamente un PASS all'audit storico.
 Ambiente: Linux, Python 3.14.4, Firefox 162.0,
 GeckoDriver 0.37.1. Nessuna dipendenza Python aggiuntiva.
 
-Dalla root del repository, con le asserzioni Python abilitate:
+Per riprodurre la qualificazione storica, utilizzare un checkout
+separato del commit `f5946ea`, senza modificare il workspace corrente.
+
+Dalla root di quel checkout, con le asserzioni Python abilitate:
 
 ```bash
 sha256sum -c docs/qualification/M004/evidence.sha256

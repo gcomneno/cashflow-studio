@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-EdNBgj1ymO83LIi0mZp6sDuF0gF0A8b2WDGZpDFX5v4='; script-src-attr 'none'; style-src 'sha256-GwpeuqGsyncBOEGH5quS8tm1fcLEDCdcSvqjGET4Uxg='; style-src-attr 'none'; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; worker-src 'none'; frame-src 'none';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-gVOtAg0sKAO116pK29RG2HaoUrIHLKoruKLIa7phUuU='; script-src-attr 'none'; style-src 'sha256-GwpeuqGsyncBOEGH5quS8tm1fcLEDCdcSvqjGET4Uxg='; style-src-attr 'none'; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; worker-src 'none'; frame-src 'none';">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GiadaWare — CashFlow Studio</title>
 <style>
@@ -424,7 +424,7 @@ kbd {
 <div class="gw-brand">GiadaWare</div>
 <h1>CashFlow Studio</h1>
 <p>Quanto potrò spendere senza rimanere senza soldi?</p>
-<small id="editionIdentity">GiadaWare · KISS Edition 0.3</small>
+<small id="editionIdentity">GiadaWare · KISS Edition 0.4</small>
 <div class="gw-slogan">Non limitarti a sapere dove sono finiti i tuoi soldi. Scopri fin dove possono portarti.</div>
 </header>
 
@@ -1305,7 +1305,7 @@ async function decryptDocument(envelope, password) {
 const $ = id => document.getElementById(id);
 const KEY = "giadaware.cashflow.v2";
 const WEB_MEMORY_NOTICE = "Il workspace finanziario è solo in memoria. Ricaricando o chiudendo la pagina puoi perdere il lavoro.";
-$("editionIdentity").textContent = "GiadaWare · KISS Edition 0.3 · " +
+$("editionIdentity").textContent = "GiadaWare · KISS Edition 0.4 · " +
     (CAPABILITIES.edition === "local" ? "Locale" : "Web sperimentale · non pronta per il rilascio");
 if(CAPABILITIES.edition === "web") {
     for(const id of ["save", "restore", "download", "downloadCSV"]) {

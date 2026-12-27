@@ -1,0 +1,3142 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-LXAX9JPw3TEBFzRxE5w33Dmbx1dcPmO7qcYzcl+UwX4='; script-src-attr 'none'; style-src 'sha256-GwpeuqGsyncBOEGH5quS8tm1fcLEDCdcSvqjGET4Uxg='; style-src-attr 'none'; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; worker-src 'none'; frame-src 'none';">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GiadaWare — CashFlow Studio</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f1f5f9;color:#203047;font:18px system-ui,sans-serif}
+main{max-width:1000px;margin:auto;padding:20px}
+header{background:#173c42;color:white;padding:28px;border-radius:16px}
+h1{font-size:32px;margin:0}
+h2{font-size:23px;margin-top:0}
+p{line-height:1.5}
+small{font-size:14px}
+section{background:white;padding:24px;margin-top:18px;border-radius:14px;
+box-shadow:0 2px 8px #0000000a}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px}
+label{display:block;font-weight:600}
+input,select,button{font:inherit;padding:12px;border-radius:8px}
+input,select{width:100%;margin-top:7px;border:1px solid #aebdca;background:white}
+button{border:0;background:#17665e;color:white;cursor:pointer;font-weight:600}
+button:hover{filter:brightness(.92)}
+button.secondary{background:#e5edf1;color:#203047}
+button.danger{background:#a32929}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.metric{background:#f4f8f7;padding:18px;border-radius:10px}
+.metric strong{display:block;font-size:30px;margin-top:10px}
+.good{color:#14734d}
+.bad{color:#b42318}
+.notice{padding:14px;border-radius:8px;background:#edf3f7}
+table{width:100%;border-collapse:collapse;font-size:16px}
+td,th{text-align:left;padding:12px 8px;border-bottom:1px solid #e3e8ec}
+.right{text-align:right}
+.scroll{overflow-x:auto}
+svg{display:block;width:100%;height:auto;margin-top:15px;touch-action:none;cursor:ns-resize}
+input[type=range]{accent-color:#17665e;cursor:pointer}
+button:disabled,input:disabled{opacity:.5;cursor:not-allowed}
+footer{text-align:center;color:#64748b;padding:25px;font-size:14px}
+
+#storagePanel .actions{gap:8px}
+#storagePanel button{font-size:15px;padding:10px}
+.movementActions{white-space:nowrap}
+.movementActions button{font-size:14px;padding:8px;margin:2px}
+
+/* GIADAWARE_VISUAL_PASS */
+:root {
+    --gw-primary: #164e48;
+    --gw-accent: #d3b77b;
+    --gw-text: #253b40;
+    --gw-muted: #607477;
+    --gw-paper: #faf9f5;
+    --gw-border: #dce5df;
+}
+
+body {
+    background: #edf2ee;
+    color: var(--gw-text);
+    font-size: 17px;
+}
+
+main {
+    padding: 24px;
+}
+
+header {
+    background: linear-gradient(125deg,#123b37,#20645a);
+    border-radius: 14px;
+    border-bottom: 4px solid var(--gw-accent);
+    padding: 30px;
+    box-shadow: 0 6px 20px #123b3718;
+}
+
+.gw-brand {
+    color: #e4ce9f;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+}
+
+header h1 {
+    font-size: clamp(28px,5vw,36px);
+    letter-spacing: -1px;
+    font-weight: 750;
+}
+
+header p {
+    color: #e5eeea;
+    margin: 10px 0 18px;
+}
+
+header small {
+    display: inline-block;
+    border: 1px solid #ffffff40;
+    border-radius: 5px;
+    padding: 5px 10px;
+    color: #ffffff;
+}
+
+.gw-slogan {
+    margin-top: 20px;
+    font-size: 13px;
+    font-style: italic;
+    color: #e4ce9f;
+}
+
+section {
+    background: var(--gw-paper);
+    border: 1px solid var(--gw-border);
+    border-radius: 12px;
+    padding: 24px;
+    box-shadow: 0 3px 12px #163c3410;
+}
+
+h2 {
+    color: var(--gw-primary);
+    font-size: 22px;
+    letter-spacing: -.4px;
+    border-bottom: 1px solid var(--gw-border);
+    padding-bottom: 12px;
+}
+
+label {
+    color: var(--gw-text);
+    font-size: 15px;
+}
+
+input, select {
+    border-color: #bdccc3;
+    background: #fff;
+    color: var(--gw-text);
+}
+
+input:focus, select:focus, button:focus-visible {
+    outline: 2px solid #39877b;
+    outline-offset: 3px;
+}
+
+button {
+    background: var(--gw-primary);
+    font-size: 15px;
+    border-radius: 7px;
+    transition: background-color .15s;
+}
+
+button.secondary {
+    background: #e5ece6;
+    color: var(--gw-primary);
+}
+
+button.danger {
+    background: #a32929;
+}
+
+.metric {
+    background: #f0f5f0;
+    border: 1px solid var(--gw-border);
+    border-top: 3px solid #608f80;
+    border-radius: 9px;
+    font-size: 14px;
+}
+
+.metric strong {
+    font-size: 29px;
+    letter-spacing: -1px;
+    font-variant-numeric: tabular-nums;
+}
+
+.good { color: #16704c; }
+.bad { color: #b42318; }
+
+.notice {
+    border-left: 3px solid #608f80;
+    background: #edf3ee;
+}
+
+.notice.bad {
+    border-color: #b42318;
+    background: #fff1ef;
+}
+
+th {
+    background: #e9f0e9;
+    color: var(--gw-primary);
+    font-size: 14px;
+}
+
+td, th {
+    border-bottom-color: var(--gw-border);
+}
+
+td {
+    font-variant-numeric: tabular-nums;
+}
+
+tbody tr:nth-child(even) {
+    background: #f1f5f0;
+}
+
+#chart {
+    background: #ffffff;
+    border: 1px solid var(--gw-border);
+    border-radius: 10px;
+}
+
+summary {
+    color: var(--gw-primary);
+    font-weight: 600;
+    cursor: pointer;
+    padding: 12px 0;
+}
+
+footer {
+    color: var(--gw-muted);
+    font-size: 13px;
+    letter-spacing: .3px;
+}
+
+@media (max-width: 600px) {
+    main { padding: 12px; }
+    header, section { padding: 18px; }
+    .metric strong { font-size: 25px; }
+}
+
+
+/* GIADAWARE_CALENDAR_REFINEMENT */
+.calendarWeekday {
+    width: 40%;
+    text-align: left;
+}
+
+.calendarDate {
+    width: 25%;
+    text-align: center;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+#calendar td.right {
+    text-align: right;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+#calendar tr.calendarWeekend {
+    background: #e8eee8;
+}
+
+#calendar tr.calendarToday {
+    background: #dcebe0;
+    font-weight: 700;
+}
+
+#calendar tr.calendarToday td {
+    border-top: 1px solid #b69a59;
+    border-bottom: 1px solid #b69a59;
+}
+
+#calendar tr.calendarToday td:first-child {
+    box-shadow: inset 4px 0 #b69a59;
+    padding-left: 14px;
+}
+
+.todayBadge {
+    display: inline-block;
+    margin-left: 8px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: #164e48;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .5px;
+    vertical-align: middle;
+}
+
+@media (max-width: 600px) {
+    .todayBadge {
+        display: block;
+        width: fit-content;
+        margin: 4px 0 0;
+    }
+}
+
+.clipboardHint {
+    align-self: center;
+    color: var(--gw-muted,#607477);
+    font-size: 13px;
+}
+
+kbd {
+    font: inherit;
+    font-weight: 600;
+    background: #edf2ee;
+    border: 1px solid #bdccc3;
+    border-radius: 4px;
+    padding: 2px 6px;
+}
+
+/* GIADAWARE_OPENING_BALANCE */
+#events tr.openingBalance {
+    background: #e0ebe3;
+    font-weight: 700;
+}
+
+#events tr.openingBalance td {
+    border-bottom: 2px solid #608f80;
+    padding-top: 15px;
+    padding-bottom: 15px;
+}
+
+#events tr.openingBalance td:first-child {
+    box-shadow: inset 4px 0 #b69a59;
+    padding-left: 14px;
+}
+
+#events td.right {
+    text-align: right;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+#availabilityStatus {
+    align-self: center;
+    font-size: 13px;
+}
+
+.availabilityPending {
+    color: #86651e;
+    font-weight: 600;
+}
+
+/* GIADAWARE_DAILY_DETAILS */
+#dailyDetails {
+    margin-top: 16px;
+    padding: 18px;
+    border: 1px solid var(--gw-border);
+    border-left: 4px solid var(--gw-accent);
+    border-radius: 9px;
+    background: #f0f5f0;
+}
+
+#dailyDetails h3 {
+    margin: 0 0 14px;
+    color: var(--gw-primary);
+    font-size: 17px;
+}
+
+.detailRow {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 16px;
+    padding: 9px 0;
+    font-size: 15px;
+}
+
+.detailRow strong {
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+.detailTotal {
+    border-top: 1px solid var(--gw-border);
+    margin-top: 8px;
+    padding-top: 14px;
+    font-weight: 700;
+}
+
+.detailTotal strong {
+    font-size: 22px;
+}
+
+#movementPeriodStatus {
+    color: var(--gw-muted,#607477);
+    font-size: 13px;
+    margin: 12px 0 0;
+}
+
+/* GIADAWARE_SMART_IMPORT */
+#smartImportDialog {
+    width: min(850px, 94vw);
+    max-height: 90vh;
+    overflow: auto;
+    border: 1px solid var(--gw-border);
+    border-top: 4px solid var(--gw-accent);
+    border-radius: 12px;
+    background: var(--gw-paper);
+    color: var(--gw-text);
+    padding: 24px;
+    box-shadow: 0 16px 60px #123b3740;
+}
+
+#smartImportDialog::backdrop {
+    background: #123b3770;
+}
+
+#smartImportDialog h3 {
+    color: var(--gw-primary);
+    font-size: 17px;
+}
+
+#smartImportDialog .scroll {
+    max-height: 36vh;
+    overflow: auto;
+}
+
+#smartImportDialog th {
+    position: sticky;
+    top: 0;
+}
+
+#smartImportDialog small {
+    color: var(--gw-muted);
+}
+</style>
+</head>
+<body>
+<main id="workspaceControls">
+<header>
+<div class="gw-brand">GiadaWare</div>
+<h1>CashFlow Studio</h1>
+<p>Quanto potrò spendere senza rimanere senza soldi?</p>
+<small id="editionIdentity">GiadaWare · KISS Edition 0.4</small>
+<div class="gw-slogan">Non limitarti a sapere dove sono finiti i tuoi soldi. Scopri fin dove possono portarti.</div>
+</header>
+
+<section>
+<h2>1. I miei conti</h2>
+<div class="grid">
+<label>Conto selezionato
+<select id="accountSelect"></select></label>
+<div class="actions">
+<button id="addAccount">Aggiungi conto</button>
+<button id="renameAccount" class="secondary">Rinomina</button>
+<button id="removeAccount" class="secondary">Elimina conto</button>
+</div>
+</div>
+<p id="accountNotice"></p>
+<h2>La mia disponibilità</h2>
+<div class="grid">
+<label>Soldi disponibili oggi (€)
+<input id="initial" inputmode="decimal" value="0,00"></label>
+<label>Da quando
+<input id="start" type="date"></label>
+<label>Fino a quando
+<input id="end" type="date"></label>
+<label>Budget giornaliero scelto (€)
+<input id="daily" inputmode="decimal" value="0,00"></label>
+</div>
+<div class="actions">
+<button id="applyAvailability" type="button">Aggiorna disponibilità</button>
+<small id="availabilityStatus" role="status"></small>
+</div>
+</section>
+
+<section>
+<h2>2. Entrate e spese previste</h2>
+<form id="movementForm">
+<div class="grid">
+<label>Data<input id="eventDate" type="date" required></label>
+<label>Descrizione<input id="eventLabel" required maxlength="200"
+placeholder="Es. Pensione, bolletta"></label>
+<label>Tipo<select id="eventType">
+<option value="expense">Spesa</option>
+<option value="income">Entrata</option>
+</select></label>
+<label>Importo (€)<input id="eventAmount" inputmode="decimal" required></label>
+</div>
+<div class="actions">
+<button id="submitMovement" type="submit">Aggiungi movimento</button>
+<button id="cancelEdit" type="button" class="secondary" hidden>
+Annulla modifica</button>
+</div>
+</form>
+<div class="scroll">
+<table>
+<thead><tr><th>Data</th><th>Descrizione</th>
+<th class="right">Importo</th><th></th></tr></thead>
+<tbody id="events"></tbody>
+</table>
+<p id="movementPeriodStatus" role="status"></p>
+</div>
+</section>
+
+<section>
+<h2>3. Come andrà il mese?</h2>
+<div class="actions">
+<button id="toggleTotal" class="secondary">
+Mostra tutti i conti</button>
+</div>
+<p id="totalNotice"></p>
+<div class="grid">
+<div class="metric">Disponibilità finale<strong id="final">—</strong></div>
+<div class="metric">Disponibilità minima<strong id="minimum">—</strong>
+<small id="minimumDate"></small></div>
+<div class="metric">Budget massimo sostenibile
+<strong id="sustainable">—</strong></div>
+<div class="metric">Soldi aggiuntivi necessari
+<strong id="required">—</strong></div>
+</div>
+<p id="message" class="notice" role="status"></p>
+<svg id="chart" viewBox="0 0 640 220" role="img"
+aria-label="Andamento della disponibilità giornaliera"></svg>
+<div id="dailyDetails" hidden aria-live="polite"></div>
+<label for="budgetSlider">Prova a cambiare la spesa quotidiana</label>
+<input id="budgetSlider" type="range" min="0" max="10000" step="1" value="0">
+<small>Muovi il cursore oppure trascina verticalmente un punto del grafico.</small>
+<div class="actions">
+<button id="useBudget">Usa il budget sostenibile</button>
+</div>
+<details>
+<summary>Disponibilità giorno per giorno</summary>
+<div class="scroll">
+<table>
+<thead><tr>
+<th class="calendarWeekday">Giorno</th>
+<th class="calendarDate">Data</th>
+<th class="right">Disponibilità</th>
+</tr></thead>
+<tbody id="calendar"></tbody>
+</table>
+</div>
+</details>
+</section>
+
+<section id="storagePanel">
+<h2 id="storageHeading">4. Conserva i tuoi dati</h2>
+<p id="storageInstructions">Puoi cambiare importi e date per fare delle prove.
+I dati conservati non cambiano finché non premi Salva.</p>
+<div class="actions">
+<button id="save">Salva tutti i conti</button>
+<button id="restore" class="secondary">Ripristina tutti i conti</button>
+<button id="download" class="secondary">Esporta JSON (tutti)</button>
+<button id="downloadCSV" class="secondary">Esporta CSV (conto attivo)</button>
+<button id="upload" class="secondary">Importa dati</button>
+<button id="openEncrypted" class="secondary">Apri cifrato</button>
+<button id="saveEncrypted" class="secondary">Salva cifrato</button>
+<input id="encryptedFile" type="file" accept=".cashflow.enc" hidden>
+<small class="clipboardHint">oppure incolla con <kbd>Ctrl+V</kbd></small>
+<input id="file" type="file" accept=".json,.csv,application/json,text/csv,application/csv,text/plain,application/vnd.ms-excel" hidden>
+</div>
+<p id="storageStatus" class="notice" role="status"></p>
+<p id="encryptionStatus" role="status"></p>
+<small>Il workspace aperto esiste in chiaro nella memoria della pagina.
+Il download cifrato è una copia durevole sotto il tuo controllo.</small>
+<small id="backupInstructions">I dati rimangono sul computer.
+Conserva una copia JSON in un posto sicuro.</small>
+</section>
+
+<footer>
+GiadaWare — CashFlow Studio<br>
+Born from real life. Built for real life.
+</footer>
+</main>
+
+<div role="status" aria-live="polite">
+<p id="operationStatus"></p>
+<button id="cancelOperation" type="button" hidden>Annulla operazione</button>
+</div>
+
+<dialog id="passwordDialog">
+<form id="passwordForm">
+<h2 id="passwordTitle">Password del documento</h2>
+<p>Usa una password forte e unica. Non esiste recupero della password.</p>
+<label>Password<input id="documentPassword" type="password" autocomplete="current-password" required></label>
+<label id="passwordConfirmationLabel">Conferma password<input id="documentPasswordConfirmation" type="password" autocomplete="new-password"></label>
+<p>La password è esatta: spazi e tab contano. Ritorni a capo non ammessi;
+un incolla su più righe viene rifiutato per intero.</p>
+<div class="actions">
+<button id="passwordSubmit" type="submit">Continua</button>
+<button id="passwordCancel" type="button" class="secondary">Annulla</button>
+</div>
+</form>
+</dialog>
+
+
+<dialog id="smartImportDialog">
+    <h2>Importazione intelligente</h2>
+    <p id="smartImportSource"></p>
+
+    <div class="grid">
+        <label>Data
+            <select id="smartDateColumn"></select>
+        </label>
+        <label>Descrizione
+            <select id="smartLabelColumn"></select>
+        </label>
+        <label>Importo
+            <select id="smartAmountColumn"></select>
+        </label>
+        <label>Stato / Note (facoltativo)
+            <select id="smartStateColumn"></select>
+        </label>
+    </div>
+
+    <h3>Anteprima dei movimenti</h3>
+
+    <div class="scroll">
+        <table>
+            <thead>
+                <tr>
+                    <th>Data</th>
+                    <th>Descrizione</th>
+                    <th class="right">Importo</th>
+                </tr>
+            </thead>
+            <tbody id="smartImportPreview"></tbody>
+        </table>
+    </div>
+
+    <p id="smartImportSummary" role="status"></p>
+
+    <small>
+        I movimenti saranno aggiunti al conto selezionato.
+        Eventuali duplicati non saranno eliminati automaticamente.
+    </small>
+
+    <div class="actions">
+        <button id="smartImportConfirm" type="button" disabled>
+            Conferma importazione
+        </button>
+        <button id="smartImportCancel" type="button" class="secondary">
+            Annulla
+        </button>
+    </div>
+</dialog>
+
+<script>
+"use strict";
+// Fixed by assembly, validated before any application startup or API access.
+const CAPABILITIES = (() => {
+    const config = {"edition":"web","plaintextStorage":false,"plaintextExport":false};
+    if(!config || Object.keys(config).length !== 3 ||
+       !((config.edition === "local" && config.plaintextStorage === true && config.plaintextExport === true) ||
+         (config.edition === "web" && config.plaintextStorage === false && config.plaintextExport === false)))
+        throw new Error("Configurazione edizione mancante o non valida.");
+    return Object.freeze(config);
+})();
+
+const DAY = 86400000;
+
+function dateValue(value) {
+    if (typeof value !== "string" ||
+        !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+        throw new TypeError("Data non valida");
+    }
+    const timestamp = Date.parse(value);
+    if (!Number.isFinite(timestamp) ||
+        new Date(timestamp).toISOString().slice(0, 10) !== value) {
+        throw new RangeError("Data inesistente");
+    }
+    return timestamp;
+}
+
+function cents(value) {
+    if (!Number.isSafeInteger(value)) {
+        throw new TypeError("Importo non valido in centesimi");
+    }
+    return value;
+}
+
+function add(a, b) {
+    return cents(a + b);
+}
+
+function validate(data) {
+    if (!data || data.version !== 1) {
+        throw new TypeError("Formato non supportato");
+    }
+
+    const start = dateValue(data.start);
+    const end = dateValue(data.end);
+
+    if (end < start || (end - start) / DAY > 365) {
+        throw new RangeError("Intervallo non valido");
+    }
+
+    cents(data.initial);
+    cents(data.daily);
+
+    if (data.daily < 0 || !Array.isArray(data.events)) {
+        throw new TypeError("Budget o movimenti non validi");
+    }
+
+    for (const event of data.events) {
+        dateValue(event.date);
+
+        if (typeof event.label !== "string" ||
+            !event.label.trim()) {
+            throw new TypeError("Movimento non valido");
+        }
+
+        cents(event.amount);
+    }
+
+    return data;
+}
+
+function forecast(data) {
+    validate(data);
+
+    const movements = new Map();
+
+    for (const event of data.events) {
+        if (event.date < data.start || event.date > data.end)
+            continue;
+
+        movements.set(
+            event.date,
+            add(movements.get(event.date) ?? 0, event.amount)
+        );
+    }
+
+    let baseline = data.initial;
+    let balance = data.initial;
+    let sustainable = Infinity;
+    let minimum = Infinity;
+    let minimumDate = null;
+    let firstDeficit = null;
+    let baselineMinimum = Infinity;
+    const days = [];
+
+    for (
+        let t = dateValue(data.start), n = 1;
+        t <= dateValue(data.end);
+        t += DAY, n++
+    ) {
+        const date = new Date(t).toISOString().slice(0, 10);
+        const movement = movements.get(date) ?? 0;
+
+        baseline = add(baseline, movement);
+        balance = add(add(balance, movement), -data.daily);
+
+        baselineMinimum = Math.min(baselineMinimum, baseline);
+        sustainable = Math.min(sustainable, Math.floor(baseline / n));
+
+        if (balance < minimum) {
+            minimum = balance;
+            minimumDate = date;
+        }
+
+        if (balance < 0 && firstDeficit === null) {
+            firstDeficit = date;
+        }
+
+        days.push({
+            date,
+            movement,
+            daily: data.daily,
+            balance
+        });
+    }
+
+    return {
+        days,
+        final: balance,
+        minimum,
+        minimumDate,
+        firstDeficit,
+        sustainableDaily: Math.max(0, sustainable),
+        requiredLiquidity: Math.max(0, -minimum),
+        baselineFeasible: baselineMinimum >= 0
+    };
+}
+
+function exportJSON(data) {
+    return JSON.stringify(validate(data), null, 2);
+}
+
+function importJSON(text) {
+    return validate(JSON.parse(text));
+}
+
+
+
+
+function forecastAccounts(accounts) {
+    if (!Array.isArray(accounts) || !accounts.length)
+        throw new Error("Nessun conto disponibile");
+
+    const { start, end } = accounts[0].data;
+
+    const results = accounts.map(account => {
+        if (account.data.start !== start ||
+            account.data.end !== end)
+            throw new Error("I conti devono avere lo stesso periodo");
+
+        return {
+            name: account.name,
+            ...forecast(account.data)
+        };
+    });
+
+    const days = results[0].days.map((day, i) => {
+        const balance = results.reduce(
+            (sum, account) => {
+                const value = sum + account.days[i].balance;
+                if (!Number.isSafeInteger(value))
+                    throw new Error("Overflow aritmetico");
+                return value;
+            }, 0
+        );
+
+        return { date: day.date, balance };
+    });
+
+    const minimum = days.reduce(
+        (a, b) => a.balance <= b.balance ? a : b
+    );
+
+    return {
+        accounts: results,
+        days,
+        final: days.at(-1).balance,
+        minimum: minimum.balance,
+        minimumDate: minimum.date,
+        firstDeficit: days.find(d => d.balance < 0)?.date ?? null,
+        requiredLiquidity: Math.max(0, -minimum.balance),
+        accountDeficits: results
+            .filter(account => account.firstDeficit !== null)
+            .map(account => ({
+                name: account.name,
+                date: account.firstDeficit,
+                requiredLiquidity: account.requiredLiquidity
+            }))
+    };
+}
+
+
+
+
+const IMPORT_FILE_LIMIT_BYTES = 5_000_000;
+const IMPORT_TEXT_LIMIT_CODE_UNITS = 5_000_000;
+
+function requireObject(value, message) {
+    if (value === null || typeof value !== "object" || Array.isArray(value))
+        throw new TypeError(message);
+}
+
+function normalizeV1(data) {
+    requireObject(data, "Dati conto non validi: atteso un oggetto V1");
+    if (data.version !== 1)
+        throw new TypeError("Versione dati conto non supportata: attesa V1");
+    if (!Array.isArray(data.events))
+        throw new TypeError("Movimenti non validi: atteso un array");
+
+    return {
+        version: 1,
+        start: data.start,
+        end: data.end,
+        initial: data.initial,
+        daily: data.daily,
+        events: Array.from(data.events, event => {
+            requireObject(event, "Movimento non valido: atteso un oggetto");
+            return { date: event.date, label: event.label, amount: event.amount };
+        })
+    };
+}
+
+// Declared fields only: unknown extensions are accepted but not retained.
+function normalizeDocument(document) {
+    requireObject(document, "Documento non valido: atteso un oggetto V1 o V2");
+    let accounts;
+    if (document.version === 1) {
+        accounts = [{ name: "Conto principale", data: normalizeV1(document) }];
+    } else if (document.version === 2) {
+        if (!Array.isArray(document.accounts) || !document.accounts.length)
+            throw new TypeError("Conti non validi: atteso un array non vuoto");
+        accounts = Array.from(document.accounts, account => {
+            requireObject(account, "Conto non valido: atteso un oggetto");
+            if (typeof account.name !== "string" || !account.name.trim())
+                throw new TypeError("Nome conto non valido");
+            return { name: account.name, data: normalizeV1(account.data) };
+        });
+    } else {
+        throw new TypeError("Versione documento non supportata: attesa V1 o V2");
+    }
+
+    // Includes forecast -> validate, individual and ordered consolidated arithmetic.
+    forecastAccounts(accounts);
+    return { version: 2, accounts };
+}
+
+// textLimit: null preserves unrestricted parsing for trusted internal restores.
+function parseDocument(text, { textLimit = IMPORT_TEXT_LIMIT_CODE_UNITS } = {}) {
+    if (typeof text !== "string")
+        throw new TypeError("Testo JSON non valido: attesa una stringa");
+    if (textLimit !== null && (!Number.isSafeInteger(textLimit) || textLimit < 0))
+        throw new TypeError("Limite testo non valido");
+    if (textLimit !== null && text.length > textLimit)
+        throw new RangeError("Testo JSON troppo grande");
+    return normalizeDocument(JSON.parse(text));
+}
+
+function serializeDocument(document) {
+    return JSON.stringify(normalizeDocument(document), null, 2);
+}
+
+
+
+
+// Frozen V1 transport contract and native cryptographic engine. No browser effects.
+const ENCRYPTED_DOCUMENT_LIMITS = Object.freeze({
+    envelopeBytes: 6_666_855,
+    envelopeCodeUnits: 6_666_855,
+    ciphertextCharacters: 6_666_688,
+    ciphertextBytes: 5_000_016,
+    minimumCiphertextBytes: 16,
+    plaintextBytes: 5_000_000,
+    plaintextCodeUnits: 5_000_000,
+    passwordCodeUnits: 1024,
+    passwordBytes: 1024,
+    accounts: 256,
+    iterations: 600_000,
+    saltBytes: 16,
+    saltCharacters: 22,
+    ivBytes: 12,
+    ivCharacters: 16,
+    tagBytes: 16,
+    envelopeOverheadBytes: 167,
+    aadBytes: 99
+});
+
+const LIMITS = ENCRYPTED_DOCUMENT_LIMITS;
+const FORMAT = "cashflow-encrypted";
+const SUITE = "PBKDF2-SHA256-A256GCM";
+const BASE64URL = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
+
+// Count without allocating an encoded copy; TextEncoder replaces lone surrogates.
+// Passwords separately require scalar values; financial JSON keeps its semantics.
+function boundedUtf8Length(text, maximum) {
+    let bytes = 0;
+    for (let i = 0; i < text.length; i++) {
+        const unit = text.charCodeAt(i);
+        if (unit <= 0x7f) bytes++;
+        else if (unit <= 0x7ff) bytes += 2;
+        else if (unit >= 0xd800 && unit <= 0xdbff &&
+                 text.charCodeAt(i + 1) >= 0xdc00 && text.charCodeAt(i + 1) <= 0xdfff) {
+            bytes += 4;
+            i++;
+        } else bytes += 3;
+        if (bytes > maximum) throw new RangeError("UTF-8 byte limit exceeded");
+    }
+    return bytes;
+}
+
+function validateBase64url(text, minimumBytes, maximumBytes) {
+    if (typeof text !== "string") throw new TypeError("Expected base64url string");
+    // Unpadded encoded length is ceil(4 * bytes / 3).
+    if (text.length < Math.ceil(minimumBytes * 4 / 3) ||
+        text.length > Math.ceil(maximumBytes * 4 / 3))
+        throw new RangeError("Base64url encoded length out of range");
+    const remainder = text.length % 4;
+    if (remainder === 1 || /[^A-Za-z0-9_-]/.test(text))
+        throw new TypeError("Invalid base64url alphabet or length");
+    const bytes = Math.floor(text.length * 3 / 4);
+    if (bytes < minimumBytes || bytes > maximumBytes)
+        throw new RangeError("Base64url decoded length out of range");
+    // With this alphabet and length, zero unused bits uniquely determine the
+    // canonical encoding: four low bits for two chars, two for three chars.
+    const last = BASE64URL.indexOf(text[text.length - 1]);
+    if ((remainder === 2 && (last & 15) !== 0) ||
+        (remainder === 3 && (last & 3) !== 0))
+        throw new TypeError("Noncanonical base64url trailing bits");
+    const decoded = atob(text.replace(/-/g, "+").replace(/_/g, "/") +
+                         "=".repeat((4 - remainder) % 4));
+    if (decoded.length !== bytes) throw new RangeError("Incorrect base64url decoded length");
+}
+
+// Call only with validated fields. Literal delimiters fix order and token spelling.
+function canonicalEnvelope(envelope) {
+    return '{"format":"cashflow-encrypted","version":1,' +
+        '"suite":"PBKDF2-SHA256-A256GCM","iterations":600000,"salt":"' +
+        envelope.salt + '","iv":"' + envelope.iv + '","ciphertext":"' +
+        envelope.ciphertext + '"}';
+}
+
+function parseEncryptedEnvelope(text) {
+    if (typeof text !== "string") throw new TypeError("Expected encrypted envelope text");
+    if (text.length > LIMITS.envelopeCodeUnits) throw new RangeError("Envelope limit exceeded");
+    // Accepted envelopes are ASCII, so code units equal bytes. Reject other text
+    // before JSON.parse, without allocating a UTF-8 copy.
+    for (let i = 0; i < text.length; i++)
+        if (text.charCodeAt(i) > 0x7f) throw new TypeError("Envelope must be ASCII without BOM");
+    const value = JSON.parse(text);
+    if (value === null || typeof value !== "object" || Array.isArray(value))
+        throw new TypeError("Expected encrypted envelope object");
+    if (Object.keys(value).length !== 7 || value.format !== FORMAT ||
+        value.version !== 1 || value.suite !== SUITE || value.iterations !== LIMITS.iterations)
+        throw new TypeError("Unsupported encrypted envelope fields or parameters");
+    validateBase64url(value.salt, LIMITS.saltBytes, LIMITS.saltBytes);
+    validateBase64url(value.iv, LIMITS.ivBytes, LIMITS.ivBytes);
+    validateBase64url(value.ciphertext, LIMITS.minimumCiphertextBytes, LIMITS.ciphertextBytes);
+    // Native JSON.parse plus exact reconstruction rejects duplicates, escapes,
+    // reordered/extra/missing fields, alternate numbers and all extra whitespace.
+    if (canonicalEnvelope(value) !== text) throw new TypeError("Noncanonical encrypted envelope");
+    return Object.freeze(value);
+}
+
+function encodeAdditionalData(salt, iv) {
+    validateBase64url(salt, LIMITS.saltBytes, LIMITS.saltBytes);
+    validateBase64url(iv, LIMITS.ivBytes, LIMITS.ivBytes);
+    return new TextEncoder().encode(JSON.stringify([FORMAT, 1, SUITE, LIMITS.iterations, salt, iv]));
+}
+
+function encodePassword(password) {
+    if (typeof password !== "string" || password.length === 0)
+        throw new TypeError("Expected nonempty password");
+    if (password.length > LIMITS.passwordCodeUnits) throw new RangeError("Password code unit limit exceeded");
+    for (let i = 0; i < password.length; i++) {
+        const unit = password.charCodeAt(i);
+        if (unit === 10 || unit === 13) throw new TypeError("Password contains CR or LF");
+        if (unit >= 0xd800 && unit <= 0xdbff) {
+            const next = password.charCodeAt(++i);
+            if (!(next >= 0xdc00 && next <= 0xdfff)) throw new TypeError("Password contains unpaired surrogate");
+        } else if (unit >= 0xdc00 && unit <= 0xdfff) {
+            throw new TypeError("Password contains unpaired surrogate");
+        }
+    }
+    boundedUtf8Length(password, LIMITS.passwordBytes);
+    return new TextEncoder().encode(password);
+}
+
+function checkAccountQuota(document) {
+    if (document !== null && typeof document === "object" && document.version === 2 &&
+        Array.isArray(document.accounts) && document.accounts.length > LIMITS.accounts)
+        throw new RangeError("Encrypted document account limit exceeded");
+}
+
+function checkPlaintext(text) {
+    if (typeof text !== "string") throw new TypeError("Expected document JSON text");
+    if (text.length > LIMITS.plaintextCodeUnits) throw new RangeError("Plaintext code unit limit exceeded");
+    if (text.charCodeAt(0) === 0xfeff) throw new TypeError("Leading document BOM forbidden");
+    boundedUtf8Length(text, LIMITS.plaintextBytes);
+}
+
+function parseDecodedDocument(text) {
+    checkPlaintext(text);
+    const document = JSON.parse(text);
+    checkAccountQuota(document); // Before normalization and forecast allocation.
+    return normalizeDocument(document);
+}
+
+function decodeDocumentBytes(bytes) {
+    if (!(bytes instanceof Uint8Array)) throw new TypeError("Expected plaintext Uint8Array");
+    if (bytes.byteLength > LIMITS.plaintextBytes) throw new RangeError("Plaintext byte limit exceeded");
+    // ignoreBOM:true preserves U+FEFF, allowing explicit rejection instead of stripping.
+    const text = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(bytes);
+    return parseDecodedDocument(text);
+}
+
+// Copy only the financial schema, not arbitrary object graphs. Own data
+// descriptors avoid caller getters, iterators and coercions at every depth.
+// This is not Proxy detection: reflection on a Proxy can execute its traps.
+function snapshotDocument(document) {
+    let lowerBound = 0;
+    function reserve(bytes) {
+        lowerBound += bytes;
+        if (lowerBound > LIMITS.plaintextBytes)
+            throw new RangeError("Plaintext byte limit exceeded");
+    }
+    function object(value) {
+        if (value === null || typeof value !== "object" || Array.isArray(value) ||
+            ![Object.prototype, null].includes(Object.getPrototypeOf(value)))
+            throw new TypeError("Expected plain financial object");
+        reserve(2); // At least the JSON braces for every retained object.
+    }
+    function field(value, name) {
+        const descriptor = Object.getOwnPropertyDescriptor(value, name);
+        if (descriptor && !("value" in descriptor))
+            throw new TypeError("Expected financial data property without accessor");
+        return descriptor?.value;
+    }
+    function scalar(value, name) {
+        const result = field(value, name);
+        if (result !== null && !["undefined", "string", "number", "boolean"].includes(typeof result))
+            throw new TypeError("Expected primitive financial field");
+        if (typeof result === "string") {
+            if (result.length > LIMITS.plaintextCodeUnits)
+                throw new RangeError("Plaintext code unit limit exceeded");
+            reserve(boundedUtf8Length(result, LIMITS.plaintextBytes - lowerBound));
+        }
+        return result;
+    }
+    function array(value, copy, maximum) {
+        if (!Array.isArray(value) || Object.getPrototypeOf(value) !== Array.prototype)
+            throw new TypeError("Expected plain financial array");
+        const length = field(value, "length");
+        if (!Number.isSafeInteger(length) || length < 0)
+            throw new TypeError("Invalid financial array length");
+        if (maximum !== undefined && length > maximum)
+            throw new RangeError("Encrypted document account limit exceeded");
+        // Count JSON brackets and separators before visiting any indices or
+        // allocating the copy, bounding even huge sparse event arrays.
+        reserve(2 + Math.max(0, length - 1));
+        const result = [];
+        for (let i = 0; i < length; i++) result.push(copy(field(value, String(i))));
+        return result;
+    }
+    function movement(value) {
+        object(value);
+        return { date: scalar(value, "date"), label: scalar(value, "label"),
+            amount: scalar(value, "amount") };
+    }
+    function data(value, version) {
+        return { version, start: scalar(value, "start"), end: scalar(value, "end"),
+            initial: scalar(value, "initial"), daily: scalar(value, "daily"),
+            events: array(field(value, "events"), movement) };
+    }
+    function account(value) {
+        object(value);
+        const name = scalar(value, "name");
+        const input = field(value, "data");
+        object(input);
+        return { name, data: data(input, scalar(input, "version")) };
+    }
+    object(document);
+    const version = scalar(document, "version");
+    if (version === 1) return data(document, version);
+    if (version === 2) return { version,
+        accounts: array(field(document, "accounts"), account, LIMITS.accounts) };
+    throw new TypeError("Versione documento non supportata: attesa V1 o V2");
+}
+
+function serializeBoundedDocument(document) {
+    const snapshot = snapshotDocument(document);
+    checkAccountQuota(snapshot); // Same detached data used by the serializer.
+    // Shared financial normalization remains authoritative, including forecast
+    // arithmetic. No original caller fields survive into this operation.
+    const text = serializeDocument(snapshot);
+    checkPlaintext(text);
+    return text;
+}
+
+// A frozen caller object is never evidence of validation at a public boundary.
+
+function nativeFacilities() {
+    try {
+        // Node Web Crypto has no browser secure-context global. Windows and
+        // workers must positively report a secure context; no DOM is accessed.
+        if (("window" in globalThis || "WorkerGlobalScope" in globalThis ||
+             "isSecureContext" in globalThis) && globalThis.isSecureContext !== true)
+            throw new Error();
+        const native = globalThis.crypto;
+        if (typeof native?.getRandomValues !== "function" ||
+            !["importKey", "deriveKey", "encrypt", "decrypt"].every(
+                name => typeof native.subtle?.[name] === "function") ||
+            typeof TextEncoder !== "function" || typeof TextDecoder !== "function" ||
+            typeof atob !== "function" || typeof btoa !== "function") throw new Error();
+        native.getRandomValues(new Uint8Array(1));
+        if (btoa("\x00\xff") !== "AP8=" || atob("AP8=") !== "\x00\xff") throw new Error();
+        const encoded = new TextEncoder().encode("é🧪");
+        const decoder = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true });
+        if (encoded.length !== 6 || decoder.decode(encoded) !== "é🧪" ||
+            decoder.decode(new Uint8Array([0xef, 0xbb, 0xbf])) !== "\ufeff") throw new Error();
+        let rejected = false;
+        try { decoder.decode(new Uint8Array([0xff])); } catch { rejected = true; }
+        if (!rejected) throw new Error();
+        return native;
+    } catch {
+        throw new Error("Crittografia nativa non disponibile.");
+    }
+}
+
+function encryptedDocumentsAvailable() {
+    // Synchronous facility check; actual algorithm support is checked by each
+    // awaited native operation. No promise, key cache or algorithm fallback.
+    try { nativeFacilities(); return true; } catch { return false; }
+}
+
+function encodeBase64url(bytes) {
+    // Bounded chunks avoid argument spreading and a full-size binary array copy.
+    const chunks = [];
+    for (let offset = 0; offset < bytes.length; offset += 8192) {
+        let chunk = "";
+        const end = Math.min(offset + 8192, bytes.length);
+        for (let i = offset; i < end; i++) chunk += String.fromCharCode(bytes[i]);
+        chunks.push(chunk);
+    }
+    return btoa(chunks.join("")).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+function decodeBase64url(text) {
+    // All callers have already validated canonical spelling and resource bounds.
+    const binary = atob(text.replace(/-/g, "+").replace(/_/g, "/") +
+                        "=".repeat((4 - text.length % 4) % 4));
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+    return bytes;
+}
+
+function snapshotEnvelope(input) {
+    if (typeof input === "string") return parseEncryptedEnvelope(input);
+    if (input === null || typeof input !== "object" || Array.isArray(input) ||
+        ![Object.prototype, null].includes(Object.getPrototypeOf(input)))
+        throw new TypeError("Expected plain encrypted envelope object");
+    const fields = ["format", "version", "suite", "iterations", "salt", "iv", "ciphertext"];
+    const descriptors = Object.getOwnPropertyDescriptors(input);
+    if (Reflect.ownKeys(descriptors).length !== fields.length)
+        throw new TypeError("Unexpected encrypted envelope fields");
+    const snapshot = Object.create(null);
+    for (const field of fields) {
+        const descriptor = descriptors[field];
+        if (!descriptor || !("value" in descriptor) ||
+            typeof descriptor.value !== (["version", "iterations"].includes(field) ? "number" : "string"))
+            throw new TypeError("Expected primitive encrypted envelope data fields");
+        if (typeof descriptor.value === "string" && descriptor.value.length > LIMITS.ciphertextCharacters)
+            throw new RangeError("Envelope field limit exceeded");
+        snapshot[field] = descriptor.value;
+    }
+    // No caller property reads, accessors or toJSON calls. Even frozen/parser-like
+    // objects pass through the same authoritative parser with all seven values.
+    return parseEncryptedEnvelope(JSON.stringify(snapshot));
+}
+
+async function operationKey(native, passwordBytes, salt, usage) {
+    let passwordKey;
+    try {
+        passwordKey = await native.subtle.importKey("raw", passwordBytes,
+            "PBKDF2", false, ["deriveKey"]);
+        return await native.subtle.deriveKey({ name: "PBKDF2", hash: "SHA-256",
+            iterations: LIMITS.iterations, salt }, passwordKey,
+            { name: "AES-GCM", length: 256 }, false, [usage]);
+    } catch {
+        throw new Error("Derivazione della chiave nativa non riuscita.");
+    } finally {
+        passwordKey = undefined;
+    }
+}
+
+async function encryptDocument(document, password) {
+    const native = nativeFacilities();
+    let passwordBytes, plaintext, key;
+    try {
+        passwordBytes = encodePassword(password);
+        password = undefined;
+        // Serialize a detached, normalized V2 snapshot synchronously. The caller
+        // can mutate its input after this call without changing the operation.
+        plaintext = new TextEncoder().encode(serializeBoundedDocument(document));
+        document = undefined;
+        const salt = new Uint8Array(LIMITS.saltBytes);
+        const iv = new Uint8Array(LIMITS.ivBytes);
+        try {
+            native.getRandomValues(salt);
+            native.getRandomValues(iv);
+        } catch {
+            throw new Error("Generazione casuale nativa non riuscita.");
+        }
+        const metadata = { salt: encodeBase64url(salt), iv: encodeBase64url(iv) };
+        const additionalData = encodeAdditionalData(metadata.salt, metadata.iv);
+        key = await operationKey(native, passwordBytes, salt, "encrypt");
+        let encrypted;
+        try {
+            encrypted = await native.subtle.encrypt({ name: "AES-GCM", iv,
+                additionalData, tagLength: 128 }, key, plaintext);
+        } catch {
+            throw new Error("Cifratura nativa non riuscita.");
+        }
+        metadata.ciphertext = encodeBase64url(new Uint8Array(encrypted));
+        const text = canonicalEnvelope(metadata);
+        parseEncryptedEnvelope(text);
+        return text;
+    } finally {
+        passwordBytes?.fill(0);
+        plaintext?.fill(0);
+        key = passwordBytes = plaintext = document = password = undefined;
+    }
+}
+
+async function decryptDocument(envelope, password) {
+    const native = nativeFacilities();
+    // All primitive fields are revalidated and detached before the first await.
+    const snapshot = snapshotEnvelope(envelope);
+    envelope = undefined;
+    let passwordBytes, plaintext, key;
+    try {
+        passwordBytes = encodePassword(password);
+        password = undefined;
+        const salt = decodeBase64url(snapshot.salt);
+        const iv = decodeBase64url(snapshot.iv);
+        const ciphertext = decodeBase64url(snapshot.ciphertext);
+        const additionalData = encodeAdditionalData(snapshot.salt, snapshot.iv);
+        key = await operationKey(native, passwordBytes, salt, "decrypt");
+        try {
+            plaintext = new Uint8Array(await native.subtle.decrypt({ name: "AES-GCM",
+                iv, additionalData, tagLength: 128 }, key, ciphertext));
+        } catch (error) {
+            if (error?.name === "OperationError")
+                throw new Error("Password errata o documento cifrato danneggiato.");
+            throw new Error("Decifratura nativa non disponibile o non riuscita.");
+        }
+        // Native authentication has settled successfully before any decoding.
+        return decodeDocumentBytes(plaintext);
+    } finally {
+        passwordBytes?.fill(0);
+        plaintext?.fill(0);
+        key = passwordBytes = plaintext = password = undefined;
+    }
+}
+
+const $ = id => document.getElementById(id);
+const KEY = "giadaware.cashflow.v2";
+const WEB_MEMORY_NOTICE = "Il workspace finanziario è solo in memoria. Ricaricando o chiudendo la pagina puoi perdere il lavoro.";
+$("editionIdentity").textContent = "GiadaWare · KISS Edition 0.4 · " +
+    (CAPABILITIES.edition === "local" ? "Locale" : "Web sperimentale · non pronta per il rilascio");
+if(CAPABILITIES.edition === "web") {
+    for(const id of ["save", "restore", "download", "downloadCSV"]) {
+        $(id).disabled = true;
+        $(id).hidden = true;
+    }
+    $("storageHeading").textContent = "4. Dati della sessione";
+    $("storageInstructions").textContent = WEB_MEMORY_NOTICE;
+    $("backupInstructions").textContent = "Persistenza nel browser e download in chiaro JSON/CSV non disponibili in questa edizione. Usa Salva cifrato e conserva il file scaricato: nessun salvataggio automatico.";
+}
+// BigInt is transient presentation data; documents and engine inputs stay Numbers.
+function exactCents(value) {
+    if(typeof value === "bigint") return value;
+    if(!Number.isSafeInteger(value))
+        throw new TypeError("Importo non valido in centesimi");
+    return BigInt(value);
+}
+
+function euroInput(value) {
+    const cents = exactCents(value);
+    const negative = cents < 0n || Object.is(value,-0);
+    const amount = cents < 0n ? -cents : cents;
+    return (negative ? "-" : "") + (amount / 100n) + "," +
+        String(amount % 100n).padStart(2,"0");
+}
+
+function money(value) {
+    const [whole,fraction] = euroInput(value).split(",");
+    return whole.replace(/\B(?=(\d{3})+(?!\d))/g,".") +
+        "," + fraction + "\u00a0€";
+}
+const dateLabel = d => d.split("-").reverse().join("/");
+const iso = d => [
+    d.getFullYear(),
+    String(d.getMonth()+1).padStart(2,"0"),
+    String(d.getDate()).padStart(2,"0")
+].join("-");
+
+function parseMoney(value) {
+    const s = value.trim().replace(",",".");
+    if (!/^-?[0-9]+(?:[.][0-9]{1,2})?$/.test(s))
+        throw new Error("Inserisci un importo valido, con massimo due decimali.");
+    const negative = s.startsWith("-");
+    const parts = s.replace(/^-/,"").split(".");
+    const amount = Number(parts[0]) * 100 +
+        Number((parts[1] || "").padEnd(2,"0"));
+    if (!Number.isSafeInteger(amount))
+        throw new Error("Importo troppo grande.");
+    return negative ? -amount : amount;
+}
+
+const today = new Date();
+let events = [];
+let editingIndex = null;
+let workspaceBlocked = false;
+
+function requireWorkspaceReady() {
+    if(workspaceBlocked)
+        throw new Error("Interfaccia non disponibile: ricarica la pagina prima di continuare.");
+}
+
+// One slot, no queue. Cancellation retains ownership while native work settles.
+let activeDocumentOperation = null;
+let passwordOperation = null;
+const encryptedUIAvailable = encryptedDocumentsAvailable();
+for(const id of ["openEncrypted", "saveEncrypted"])
+    $(id).disabled = !encryptedUIAvailable;
+$("encryptionStatus").textContent = encryptedUIAvailable
+    ? "Cifratura nativa disponibile. Password e chiavi non vengono conservate."
+    : "Operazioni cifrate disabilitate: serve un contesto sicuro e Web Crypto nativo compatibile. La simulazione resta disponibile; nessun fallback in chiaro.";
+
+function mutationAllowed() {
+    return !workspaceBlocked && activeDocumentOperation === null;
+}
+
+// Public document errors are registered at their trusted creation site.
+// Never inspect the message of an arbitrary caught exception.
+const documentFailureMessages = new WeakMap();
+
+function documentFailure(message) {
+    const error = new Error(message);
+    documentFailureMessages.set(error, message);
+    return error;
+}
+
+function documentFailureText(error, fallback) {
+    return documentFailureMessages.get(error) ?? fallback;
+}
+
+function requireOperationOwner(operation) {
+    requireWorkspaceReady();
+    if(!operation || activeDocumentOperation !== operation || operation.cancelled)
+        throw new Error("Operazione annullata o non più attiva.");
+}
+
+function operationMessage(operation, message) {
+    if(activeDocumentOperation === operation && !operation.cancelled)
+        $("operationStatus").textContent = message;
+}
+
+function beginDocumentOperation(message) {
+    if(!mutationAllowed()) return null;
+    const operation = {cancelled:false, running:false, passwordResolve:null};
+    activeDocumentOperation = operation;
+    clearGraphGesture();
+    $("workspaceControls").inert = true;
+    $("smartImportDialog").inert = true;
+    $("cancelOperation").hidden = false;
+    operationMessage(operation, message);
+    return operation;
+}
+
+function clearPasswordDialog(operation) {
+    if(passwordOperation !== null && passwordOperation !== operation) return true;
+    passwordOperation = null;
+    try {
+        $("documentPassword").value = "";
+        $("documentPasswordConfirmation").value = "";
+        if($("passwordDialog").open) $("passwordDialog").close();
+        return true;
+    } catch {
+        workspaceBlocked = true;
+        try { document.body.inert = true; } catch {}
+        operationMessage(operation, "Cleanup password non riuscito. Operazioni bloccate: ricarica la pagina.");
+        return false;
+    }
+}
+
+function finishDocumentOperation(operation) {
+    if(activeDocumentOperation !== operation) return;
+    try {
+        if(!operation.running && !operation.cancelled)
+            operationMessage(operation, "Operazione documento terminata.");
+        if(!clearPasswordDialog(operation)) return;
+        $("file").value = "";
+        $("encryptedFile").value = "";
+        $("cancelOperation").hidden = true;
+        // Never undo the fail-closed body protection or workspaceBlocked.
+        if(!workspaceBlocked) {
+            $("workspaceControls").inert = false;
+            $("smartImportDialog").inert = false;
+        }
+        activeDocumentOperation = null;
+    } catch {
+        // Cleanup failure must neither escape to the console nor unlock the UI.
+        workspaceBlocked = true;
+        try { document.body.inert = true; } catch {}
+        operationMessage(operation, "Cleanup non riuscito. Operazioni bloccate: ricarica la pagina.");
+    }
+}
+
+function cancelDocumentOperation(message = "Operazione annullata. Lo slot si libera quando il lavoro già avviato termina.") {
+    const operation = activeDocumentOperation;
+    if(!operation || operation.cancelled) return;
+    operation.cancelled = true;
+    $("operationStatus").textContent = message;
+    const resolve = operation.passwordResolve;
+    operation.passwordResolve = null;
+    clearPasswordDialog(operation);
+    resolve?.(null);
+    if(!operation.running && !operation.waitingPicker) finishDocumentOperation(operation);
+}
+
+$("cancelOperation").onclick = () => cancelDocumentOperation();
+$("passwordCancel").onclick = () => cancelDocumentOperation();
+$("passwordDialog").oncancel = event => {
+    event.preventDefault();
+    cancelDocumentOperation();
+};
+$("passwordDialog").onclose = () => {
+    // A queued close event from an earlier use must not cancel a reopened dialog.
+    if(passwordOperation && !$("passwordDialog").open) cancelDocumentOperation();
+};
+document.addEventListener("keydown", event => {
+    if(event.key === "Escape" && activeDocumentOperation) {
+        event.preventDefault();
+        cancelDocumentOperation();
+    }
+});
+
+function requestDocumentPassword(operation, exporting) {
+    requireOperationOwner(operation);
+    passwordOperation = operation;
+    $("documentPassword").value = "";
+    $("documentPasswordConfirmation").value = "";
+    $("documentPassword").autocomplete = exporting ? "new-password" : "current-password";
+    $("passwordConfirmationLabel").hidden = !exporting;
+    $("documentPasswordConfirmation").required = exporting;
+    $("passwordSubmit").disabled = false;
+    $("passwordTitle").textContent = exporting ? "Salva cifrato" : "Apri cifrato";
+    operation.exporting = exporting;
+    operationMessage(operation, "In attesa della password. Puoi annullare.");
+    return new Promise(resolve => {
+        operation.passwordResolve = resolve;
+        $("passwordDialog").showModal();
+        $("documentPassword").focus();
+    });
+}
+
+$("passwordForm").onsubmit = event => {
+    event.preventDefault();
+    const operation = passwordOperation;
+    if(!operation || activeDocumentOperation !== operation || operation.cancelled ||
+       !operation.passwordResolve) return;
+    try {
+        const password = $("documentPassword").value;
+        const confirmation = $("documentPasswordConfirmation").value;
+        if(operation.exporting && password !== confirmation) {
+            cancelDocumentOperation("Password non corrispondenti. Operazione annullata.");
+            return;
+        }
+        $("passwordSubmit").disabled = true;
+        const resolve = operation.passwordResolve;
+        operation.passwordResolve = null;
+        const cleared = clearPasswordDialog(operation);
+        resolve(cleared ? password : null);
+    } catch {
+        cancelDocumentOperation("Richiesta della password non riuscita. Operazione annullata.");
+    }
+};
+for(const id of ["documentPassword", "documentPasswordConfirmation"]) {
+    // Native password inputs strip CR/LF: reject the entire paste before that
+    // sanitization can silently turn it into a different password. No maxlength.
+    $(id).onpaste = event => {
+        try {
+            if(/[\r\n]/.test(event.clipboardData?.getData("text/plain") || "")) {
+                event.preventDefault();
+                cancelDocumentOperation("Password su più righe rifiutata per intero. Operazione annullata.");
+            }
+        } catch {
+            event.preventDefault();
+            cancelDocumentOperation("Lettura della password incollata non riuscita. Operazione annullata.");
+        }
+    };
+}
+
+function chooseDocumentFile(encrypted) {
+    if(encrypted && !encryptedUIAvailable) return;
+    const operation = beginDocumentOperation("In attesa del file. Puoi annullare.");
+    if(!operation) return;
+    operation.encrypted = encrypted;
+    operation.waitingPicker = true;
+    try { $(encrypted ? "encryptedFile" : "file").click(); }
+    catch(error) {
+        operation.running = true;
+        operationMessage(operation, encrypted
+            ? "Apertura cifrata non riuscita: selezione del file non disponibile."
+            : "Selezione del file non riuscita.");
+        finishDocumentOperation(operation);
+    }
+}
+
+for(const [id, encrypted] of [["file",false], ["encryptedFile",true]]) {
+    $(id).oncancel = () => {
+        const operation = activeDocumentOperation;
+        if(operation && !operation.running && operation.encrypted === encrypted) {
+            operation.waitingPicker = false;
+            cancelDocumentOperation();
+            finishDocumentOperation(operation);
+        }
+    };
+}
+
+$("openEncrypted").onclick = () => chooseDocumentFile(true);
+$("encryptedFile").onchange = async () => {
+    if(!encryptedUIAvailable) return;
+    const operation = activeDocumentOperation ?? beginDocumentOperation("Lettura del file cifrato…");
+    if(!operation || operation.running || operation.encrypted === false) return;
+    operation.waitingPicker = false;
+    if(operation.cancelled) { finishDocumentOperation(operation); return; }
+    operation.running = true;
+    operation.encrypted = true;
+    // These messages describe the stage we entered, never exception contents.
+    let failureMessage = "Apertura cifrata non riuscita: lettura del file non riuscita.";
+    try {
+        requireOperationOwner(operation);
+        const file = $("encryptedFile").files[0];
+        if(!file) { cancelDocumentOperation(); return; }
+        if(!Number.isSafeInteger(file.size) || file.size < 0 ||
+           file.size > ENCRYPTED_DOCUMENT_LIMITS.envelopeBytes) {
+            failureMessage = "Apertura cifrata non riuscita: file troppo grande o dimensione non valida.";
+            throw new Error();
+        }
+        operationMessage(operation, "Lettura del file cifrato…");
+        // Slice bounds the acquisition even if the file source changes.
+        const buffer = await file.slice(0, ENCRYPTED_DOCUMENT_LIMITS.envelopeBytes).arrayBuffer();
+        requireOperationOwner(operation);
+        failureMessage = "Apertura cifrata non riuscita: dimensione del file cifrato non valida.";
+        if(buffer.byteLength !== file.size || buffer.byteLength > ENCRYPTED_DOCUMENT_LIMITS.envelopeBytes)
+            throw new Error();
+        failureMessage = "Apertura cifrata non riuscita: file o envelope cifrato non valido.";
+        const text = new TextDecoder("utf-8", {fatal:true, ignoreBOM:true}).decode(buffer);
+        const envelope = parseEncryptedEnvelope(text);
+        failureMessage = "Apertura cifrata non riuscita: richiesta della password non disponibile.";
+        let password = await requestDocumentPassword(operation, false);
+        requireOperationOwner(operation);
+        operationMessage(operation, "Decifratura in corso… Puoi annullare.");
+        // The frozen engine API does not separate authentication and subsequent
+        // plaintext validation errors. Do not infer either from exception text.
+        failureMessage = "Apertura cifrata non riuscita: password errata, decifratura non riuscita o documento finanziario non valido.";
+        let decrypted;
+        try { decrypted = await decryptDocument(envelope, password); }
+        finally { password = null; }
+        requireOperationOwner(operation);
+        failureMessage = "Apertura cifrata non riuscita: documento finanziario decifrato non utilizzabile.";
+        const prepared = prepareDocument(decrypted);
+        failureMessage = "Apertura cifrata non riuscita: conferma della sostituzione non disponibile.";
+        if(!confirm("Vuoi sostituire tutti i dati visualizzati con il documento cifrato?")) {
+            cancelDocumentOperation("Sostituzione annullata.");
+            return;
+        }
+        requireOperationOwner(operation);
+        failureMessage = "Apertura cifrata non riuscita: sostituzione o ripristino dell'interfaccia non riuscito.";
+        commitPreparedDocument(prepared, operation);
+        operationMessage(operation, "Documento cifrato aperto. Nessun salvataggio automatico.");
+    } catch {
+        operationMessage(operation, workspaceBlocked
+            ? "Apertura cifrata non riuscita: interfaccia bloccata. Ricarica la pagina."
+            : failureMessage);
+    } finally { finishDocumentOperation(operation); }
+};
+
+$("saveEncrypted").onclick = async () => {
+    if(!encryptedUIAvailable) return;
+    const operation = beginDocumentOperation("Preparazione della copia cifrata…");
+    if(!operation) return;
+    operation.running = true;
+    operation.encrypted = true;
+    let failureMessage = "Salvataggio cifrato non riuscito: verifica il workspace e premi Aggiorna disponibilità prima di continuare.";
+    try {
+        // Authoritative normalization produces a detached coherent snapshot
+        // before any async boundary, without changing the open workspace.
+        const snapshot = normalizeDocument(readWorkspace());
+        failureMessage = "Salvataggio cifrato non riuscito: richiesta della password non disponibile.";
+        let password = await requestDocumentPassword(operation, true);
+        requireOperationOwner(operation);
+        operationMessage(operation, "Cifratura in corso… Puoi annullare.");
+        failureMessage = "Salvataggio cifrato non riuscito: password non valida o cifratura nativa non riuscita.";
+        let envelope;
+        try { envelope = await encryptDocument(snapshot, password); }
+        finally { password = null; }
+        requireOperationOwner(operation);
+        failureMessage = "Salvataggio cifrato non riuscito: envelope prodotto non valido.";
+        parseEncryptedEnvelope(envelope);
+        failureMessage = "Salvataggio cifrato non riuscito: preparazione del download non riuscita.";
+        downloadDocument(envelope, "application/vnd.cashflow.encrypted+json", "document.cashflow.enc", operation);
+        if(!operation.downloadCleanupFailed)
+            operationMessage(operation, "Download cifrato avviato. Verifica e conserva il file scaricato.");
+    } catch {
+        operationMessage(operation, workspaceBlocked
+            ? "Salvataggio cifrato non riuscito: interfaccia bloccata. Ricarica la pagina."
+            : failureMessage);
+    } finally { finishDocumentOperation(operation); }
+};
+
+function downloadDocument(text, type, filename, operation) {
+    requireOperationOwner(operation);
+    let url = null, link = null;
+    try {
+        const blob = new Blob([text], {type});
+        url = URL.createObjectURL(blob);
+        link = document.createElement("a");
+        link.href = url;
+        link.download = filename;
+        document.body.append(link);
+        link.click();
+        const preparedURL = url;
+        setTimeout(() => {
+            try { URL.revokeObjectURL(preparedURL); }
+            catch {
+                operation.downloadCleanupFailed = true;
+                // A delayed cleanup must never throw or affect a newer owner.
+                try {
+                    if(operation.encrypted) {
+                        operationMessage(operation, "Salvataggio cifrato non riuscito: rilascio del download non riuscito.");
+                    } else if(activeDocumentOperation === operation && !operation.cancelled) {
+                        status("Esportazione non riuscita: rilascio del download non riuscito.");
+                    }
+                } catch {}
+            }
+        }, 1000);
+        url = null;
+    } finally {
+        try { link?.remove(); }
+        finally { if(url !== null) URL.revokeObjectURL(url); }
+    }
+}
+
+// Native date inputs accept positive years only; the pure contract accepts 0000.
+function nativeDateRepresentable(date) {
+    return !date.startsWith("0000-");
+}
+
+function movementEditable(event) {
+    // Single-line inputs strip CR/LF; maxlength must also be respected.
+    return nativeDateRepresentable(event.date) &&
+        event.label.length <= 200 && !/[\r\n]/.test(event.label);
+}
+
+function cancelEdit(){
+    requireWorkspaceReady();
+    editingIndex = null;
+    $("submitMovement").textContent = "Aggiungi movimento";
+    $("cancelEdit").hidden = true;
+    $("eventLabel").value = "";
+    $("eventAmount").value = "";
+}
+
+function editMovement(index){
+    if(!mutationAllowed()) return;
+    requireWorkspaceReady();
+    const event = events[index];
+    if(!movementEditable(event)){
+        alert("Movimento conservato: data o descrizione non rappresentabile nei controlli di modifica (anno zero, ritorni a capo o più di 200 caratteri).");
+        return;
+    }
+    editingIndex = index;
+    $("eventDate").value = event.date;
+    $("eventLabel").value = event.label;
+    $("eventAmount").value = euroInput(Math.abs(event.amount));
+    $("eventType").value = event.amount < 0 ? "expense" : "income";
+    $("submitMovement").textContent = "Conferma modifica";
+    $("cancelEdit").hidden = false;
+    $("eventLabel").focus();
+}
+
+$("cancelEdit").onclick = () => { if(mutationAllowed()) cancelEdit(); };
+let accounts = [];
+let selectedAccount = 0;
+let totalView = false;
+
+function captureAccounts(current = readData()) {
+    forecast(current);
+
+    const next = accounts.map((a,i) => ({
+        name:a.name,
+        data:i===selectedAccount ? current : {
+            ...a.data,
+            start:current.start,
+            end:current.end
+        }
+    }));
+
+    forecastAccounts(next);
+    return next;
+}
+
+function syncAccounts() {
+    requireAppliedAvailability();
+    accounts = captureAccounts();
+}
+
+function renderAccounts() {
+    $("accountSelect").replaceChildren();
+    accounts.forEach((a,i)=>{
+        const option = new Option(a.name,String(i));
+        $("accountSelect").append(option);
+    });
+    $("accountSelect").value = String(selectedAccount);
+    $("removeAccount").disabled = accounts.length <= 1;
+    $("accountNotice").textContent =
+        accounts.length + " conti disponibili";
+}
+
+function showAccount(index, strict = false) {
+    selectedAccount = index;
+    totalView = false;
+    $("toggleTotal").textContent = "Mostra tutti i conti";
+    renderAccounts();
+    loadData(accounts[index].data, strict);
+}
+
+function accountAction(action) {
+    if(!mutationAllowed()) return;
+    try {
+        requireWorkspaceReady();
+        syncAccounts();
+        action();
+    } catch(error) {
+        alert(error.message);
+        renderAccounts();
+    }
+}
+
+$("accountSelect").onchange = () => {
+    const index = Number($("accountSelect").value);
+    accountAction(()=>showAccount(index));
+};
+
+$("addAccount").onclick = () => accountAction(()=>{
+    const name = prompt("Nome del nuovo conto");
+    if(!name || !name.trim()) return;
+
+    accounts.push({
+        name:name.trim(),
+        data:{
+            ...readData(),
+            initial:0,
+            daily:0,
+            events:[]
+        }
+    });
+    showAccount(accounts.length-1);
+});
+
+$("renameAccount").onclick = () => accountAction(()=>{
+    const name = prompt("Nome del conto",accounts[selectedAccount].name);
+    if(!name || !name.trim()) return;
+    accounts[selectedAccount].name = name.trim();
+    renderAccounts();
+    calculate();
+});
+
+$("removeAccount").onclick = () => accountAction(()=>{
+    if(accounts.length<=1) return;
+    if(!confirm("Eliminare il conto selezionato?")) return;
+    accounts.splice(selectedAccount,1);
+    showAccount(0);
+});
+
+$("toggleTotal").onclick = () => accountAction(()=>{
+    totalView = !totalView;
+    $("toggleTotal").textContent = totalView
+        ? "Mostra il conto selezionato"
+        : "Mostra tutti i conti";
+    calculate();
+});
+
+function readWorkspace() {
+    requireAppliedAvailability();
+    return {
+        version:2,
+        accounts:captureAccounts()
+    };
+}
+
+function loadWorkspace(data) {
+    commitPreparedDocument(prepareDocument(data));
+}
+
+function prepareDocument(data) {
+    const prepared = normalizeDocument(data);
+    const {start,end} = prepared.accounts[0].data;
+    if(!nativeDateRepresentable(start) || !nativeDateRepresentable(end))
+        throw documentFailure("Periodo non rappresentabile: i controlli data non supportano l'anno zero (0000). Il workspace non è stato sostituito.");
+    return prepared;
+}
+
+// Accepts only a candidate returned by preparation. This boundary is also usable
+// by a future decrypted import. No storage writes belong to replacement.
+function commitPreparedDocument(prepared, operation = null) {
+    commitWorkspaceChange(operation, () => {
+        accounts = prepared.accounts;
+        selectedDay = drag = chartPress = null;
+        showAccount(0, true);
+        smartImportSession = null;
+        if($("smartImportDialog").open) $("smartImportDialog").close();
+    },
+    "Sostituzione non riuscita; workspace precedente ripristinato.",
+    "Sostituzione non riuscita. Modello precedente conservato; ripristino dell'interfaccia non riuscito. Operazioni bloccate: ricarica la pagina.");
+}
+
+// Shared transactional boundary for validated workspace changes.
+function commitWorkspaceChange(operation, apply, rollbackMessage, blockedMessage) {
+    requireWorkspaceReady();
+    if(activeDocumentOperation !== operation || operation?.cancelled)
+        throw new Error("Un'altra operazione documento è attiva.");
+    const previous = {
+        accounts, events, selectedAccount, totalView, appliedAvailability,
+        editingIndex, selectedDay, lastResult, drag, chartPress, smartImportSession
+    };
+    const drafts = [
+        ...availabilityFields,"eventDate","eventLabel","eventAmount","eventType"
+    ].map(id => [id,$(id).value]);
+    const editText = $("submitMovement").textContent;
+    const editHidden = $("cancelEdit").hidden;
+    const importOpen = $("smartImportDialog").open;
+    const storageText = $("storageStatus").textContent;
+    const storageClass = $("storageStatus").className;
+    const focused = document.activeElement;
+    const selection = focused && [focused.selectionStart,focused.selectionEnd];
+
+    function restoreModel() {
+        ({accounts, events, selectedAccount, totalView, appliedAvailability,
+          editingIndex, selectedDay, lastResult, drag, chartPress,
+          smartImportSession} = previous);
+    }
+    try {
+        apply();
+    } catch(error) {
+        restoreModel();
+        try {
+            for(const [id,value] of drafts) $(id).value = value;
+            $("submitMovement").textContent = editText;
+            $("cancelEdit").hidden = editHidden;
+            $("toggleTotal").textContent = totalView
+                ? "Mostra il conto selezionato" : "Mostra tutti i conti";
+            refreshAvailabilityStatus();
+            renderAccounts();
+            renderEvents(true);
+            calculate(true);
+            $("storageStatus").textContent = storageText;
+            $("storageStatus").className = storageClass;
+            if(importOpen && !$("smartImportDialog").open)
+                $("smartImportDialog").showModal();
+            focused?.focus();
+            if(selection && typeof selection[0] === "number")
+                focused.setSelectionRange(...selection);
+        } catch(recoveryError) {
+            // The old model stays authoritative even if the DOM cannot recover.
+            restoreModel();
+            workspaceBlocked = true;
+            try { document.body.inert = true; } catch(ignore) {}
+            alert(blockedMessage);
+            throw documentFailure(blockedMessage);
+        }
+        restoreModel();
+        throw documentFailure(rollbackMessage);
+    }
+}
+let lastResult = null;
+let drag = null;
+let selectedDay = null;
+let chartPress = null;
+
+function dailyDetailAmounts(data,date,balance) {
+    const movements = data.flatMap(a =>
+        a.events.filter(e => e.date === date)
+    );
+    const daily = data.reduce((sum,a) => sum + exactCents(a.daily),0n);
+    const net = movements.reduce((sum,e) => sum + exactCents(e.amount),0n);
+    return {
+        movements,daily,net,
+        opening:exactCents(balance) - net + daily
+    };
+}
+
+function renderDailyDetails(){
+    const panel = $("dailyDetails");
+    panel.replaceChildren();
+    panel.hidden = true;
+
+    if(!selectedDay || !lastResult) return;
+
+    const day = lastResult.days.find(d => d.date === selectedDay);
+    if(!day) return;
+
+    const title = document.createElement("h3");
+    title.textContent = new Intl.DateTimeFormat("it-IT",{
+        weekday:"long",
+        day:"numeric",
+        month:"long",
+        year:"numeric",
+        timeZone:"UTC"
+    }).format(new Date(day.date))
+        .replace(/^./, c => c.toUpperCase());
+
+    panel.append(title);
+
+    const data = totalView
+        ? captureAccounts().map(a => a.data)
+        : [readData()];
+
+    const {movements,daily,opening} = dailyDetailAmounts(
+        data,selectedDay,day.balance
+    );
+
+    function detailRow(label, amount, css=""){
+        const row = document.createElement("div");
+        row.className = "detailRow " + css;
+
+        const name = document.createElement("span");
+        name.textContent = label;
+
+        const value = document.createElement("strong");
+        value.textContent = money(amount);
+        value.className = amount < 0 ? "bad" : "good";
+
+        row.append(name,value);
+        panel.append(row);
+    }
+
+    detailRow(
+        "Disponibilità precedente",
+        opening
+    );
+
+    for(const movement of movements)
+        detailRow(movement.label,movement.amount);
+
+    detailRow("Budget giornaliero",-daily);
+
+    detailRow(
+        "Disponibilità a fine giornata",
+        day.balance,
+        "detailTotal"
+    );
+
+    panel.hidden = false;
+}
+
+function setBudget(cents) {
+    if(!mutationAllowed()) return;
+    requireWorkspaceReady();
+    if(!Number.isSafeInteger(cents)) return;
+    if(availabilityPending()) return;
+
+    appliedAvailability.daily = Math.max(0,cents);
+    $("daily").value = euroInput(appliedAvailability.daily);
+    refreshAvailabilityStatus();
+    calculate();
+}
+
+$("budgetSlider").oninput = () =>
+    setBudget(Number($("budgetSlider").value));
+
+function budgetSliderMaximum(daily,sustainable) {
+    const doubled = exactCents(sustainable) * 2n;
+    const limit = BigInt(Number.MAX_SAFE_INTEGER);
+    return Math.max(3000,daily,Number(doubled > limit ? limit : doubled));
+}
+
+function graphBudgetCents(daily,pixels,centsPerPixel) {
+    if(!Number.isSafeInteger(daily) || daily < 0) return null;
+    // Only graphical displacement is approximate. Round it before adding
+    // to the exact monetary state, and reject unsafe/non-finite displacements.
+    const delta = Math.round(pixels * centsPerPixel);
+    if(!Number.isSafeInteger(delta)) return null;
+    const next = BigInt(daily) + BigInt(delta);
+    if(next > BigInt(Number.MAX_SAFE_INTEGER)) return null;
+    return next < 0n ? 0 : Number(next);
+}
+
+$("chart").onpointerdown = e => {
+    if(!mutationAllowed()) return;
+    chartPress = null;
+
+    if(lastResult && e.button === 0){
+        const rect = $("chart").getBoundingClientRect();
+        const point = $("chart").createSVGPoint();
+
+        point.x = e.clientX;
+        point.y = e.clientY;
+
+        const local = point.matrixTransform(
+            $("chart").getScreenCTM().inverse()
+        );
+
+        const days = lastResult.days;
+        const index = Math.max(0,Math.min(
+            days.length-1,
+            Math.round((local.x-45)/570*(days.length-1))
+        ));
+
+        chartPress = {
+            pointer:e.pointerId,
+            x:e.clientX,
+            y:e.clientY,
+            date:days[index].date,
+            moved:false
+        };
+
+        $("chart").setPointerCapture(e.pointerId);
+    }
+    if(totalView || availabilityPending() || !lastResult || e.button !== 0) return;
+    const rect = $("chart").getBoundingClientRect();
+    const days = lastResult.days;
+    const position = ((e.clientX-rect.left)*640/rect.width-45)/570;
+    const index = Math.max(0,Math.min(days.length-1,
+        Math.round(position*(days.length-1))));
+    const min = Math.min(0,...days.map(d=>d.balance));
+    const max = Math.max(100,...days.map(d=>d.balance));
+    // The range and scale describe SVG coordinates, not monetary state.
+    drag = {
+        pointer:e.pointerId,
+        y:e.clientY,
+        daily:appliedAvailability.daily,
+        centsPerPixel:(max-min)*220/(160*rect.height)/(index+1)
+    };
+    $("chart").setPointerCapture(e.pointerId);
+    e.preventDefault();
+};
+
+$("chart").onpointermove = e => {
+    if(!mutationAllowed()) return;
+    if(chartPress && chartPress.pointer === e.pointerId){
+        if(Math.hypot(
+            e.clientX-chartPress.x,
+            e.clientY-chartPress.y
+        ) > 5)
+            chartPress.moved = true;
+
+        if(!chartPress.moved) return;
+    }
+    if(!drag || drag.pointer !== e.pointerId) return;
+    setBudget(graphBudgetCents(
+        drag.daily,e.clientY-drag.y,drag.centsPerPixel
+    ));
+};
+
+// Transient cleanup is safe while locked and never changes financial values.
+function clearGraphGesture() {
+    const pointers = new Set([drag?.pointer, chartPress?.pointer]);
+    drag = chartPress = null;
+    for(const pointer of pointers) {
+        if(pointer === undefined) continue;
+        try { $("chart").releasePointerCapture(pointer); }
+        catch { /* Capture may already be lost or the pointer may be inactive. */ }
+    }
+}
+
+$("chart").onpointerup = e => {
+    const press = chartPress;
+    clearGraphGesture();
+    if(!mutationAllowed()) return;
+    if(press && press.pointer === e.pointerId && !press.moved){
+        selectedDay = press.date;
+        renderDailyDetails();
+    }
+};
+
+$("chart").onpointercancel =
+$("chart").onlostpointercapture = clearGraphGesture;
+
+let appliedAvailability = null;
+const availabilityFields = ["initial","daily","start","end"];
+
+function draftAvailability() {
+    return {
+        start:$("start").value,
+        end:$("end").value,
+        initial:parseMoney($("initial").value),
+        daily:parseMoney($("daily").value)
+    };
+}
+
+function availabilityPending() {
+    if(!appliedAvailability) return false;
+
+    try {
+        const draft = draftAvailability();
+        return availabilityFields.some(
+            id => draft[id] !== appliedAvailability[id]
+        );
+    } catch(error) {
+        return true;
+    }
+}
+
+function refreshAvailabilityStatus() {
+    const pending = availabilityPending();
+
+    $("applyAvailability").disabled = !pending;
+    $("availabilityStatus").textContent = pending
+        ? "Modifiche da applicare"
+        : "Disponibilità aggiornata";
+
+    $("availabilityStatus").className = pending
+        ? "availabilityPending"
+        : "good";
+}
+
+function requireAppliedAvailability() {
+    requireWorkspaceReady();
+    if(availabilityPending())
+        throw new Error(
+            "Premi Aggiorna disponibilità prima di continuare."
+        );
+}
+
+function applyAvailability() {
+    if(!mutationAllowed()) return;
+    try {
+        requireWorkspaceReady();
+        const draft = draftAvailability();
+        const candidate = {
+            version:1,
+            ...draft,
+            events:events.map(e => ({...e}))
+        };
+
+        forecast(candidate);
+
+        forecastAccounts(accounts.map((a,i) => ({
+            name:a.name,
+            data:i===selectedAccount ? candidate : {
+                ...a.data,
+                start:draft.start,
+                end:draft.end
+            }
+        })));
+
+        appliedAvailability = {...draft};
+        refreshAvailabilityStatus();
+        cancelEdit();
+        renderEvents();
+        calculate();
+    } catch(error) {
+        alert(error.message);
+    }
+}
+
+$("applyAvailability").onclick = applyAvailability;
+
+function readData() {
+    requireWorkspaceReady();
+    return {
+        version:1,
+        ...appliedAvailability,
+        events:events.map(e => ({...e}))
+    };
+}
+
+function loadData(data, strict = false) {
+    forecast(data);
+    cancelEdit();
+    $("start").value = data.start;
+    $("end").value = data.end;
+    $("initial").value = euroInput(data.initial);
+    $("daily").value = euroInput(data.daily);
+    $("eventDate").value = data.start;
+    appliedAvailability = {
+        start:data.start,
+        end:data.end,
+        initial:data.initial,
+        daily:data.daily
+    };
+    refreshAvailabilityStatus();
+    events = data.events.map(e => ({
+        date:e.date,label:e.label,amount:e.amount
+    }));
+    renderEvents(strict);
+    calculate(strict);
+}
+
+function cell(row,text,className="") {
+    const td = row.insertCell();
+    td.textContent = text;
+    td.className = className;
+    return td;
+}
+
+function renderOpeningBalance(strict = false) {
+    const row = $("openingBalanceRow");
+    if(!row) return;
+
+    row.cells[0].textContent = appliedAvailability
+        ? dateLabel(appliedAvailability.start)
+        : "—";
+
+    const amountCell = row.cells[2];
+
+    try {
+        const amount = appliedAvailability.initial;
+        amountCell.textContent = money(amount);
+        amountCell.className = "right " +
+            (amount < 0 ? "bad" : "good");
+    } catch(error) {
+        if(strict) throw error;
+        amountCell.textContent = "—";
+        amountCell.className = "right";
+    }
+}
+
+function renderEvents(strict = false) {
+    $("events").replaceChildren();
+
+    const openingRow = $("events").insertRow();
+    openingRow.id = "openingBalanceRow";
+    openingRow.className = "openingBalance";
+
+    cell(openingRow,"");
+    cell(openingRow,"Saldo iniziale");
+    cell(openingRow,"","right");
+    cell(openingRow,"");
+
+    renderOpeningBalance(strict);
+    const sorted = events.map((e,i)=>({e,i}))
+        .filter(({e}) =>
+            e.date >= appliedAvailability.start &&
+            e.date <= appliedAvailability.end
+        )
+        .sort((a,b)=>a.e.date.localeCompare(b.e.date));
+    const hidden = events.length - sorted.length;
+
+    $("movementPeriodStatus").textContent =
+        sorted.length + " movimenti nel periodo" +
+        (hidden
+            ? " · " + hidden + " fuori periodo (conservati)"
+            : "");
+
+    for (const {e,i} of sorted) {
+        const row = $("events").insertRow();
+        cell(row,dateLabel(e.date));
+        cell(row,e.label);
+        cell(row,money(e.amount),"right "+(e.amount<0?"bad":"good"));
+        const button = document.createElement("button");
+        button.textContent = "Rimuovi";
+        button.className = "secondary";
+        button.onclick = () => {
+    if(!mutationAllowed()) return;
+            requireWorkspaceReady();
+            cancelEdit();
+            events.splice(i,1);
+            renderEvents();
+            calculate();
+        };
+        const edit = document.createElement("button");
+        edit.textContent = "Modifica";
+        edit.className = "secondary";
+        edit.onclick = () => editMovement(i);
+
+        const actions = row.insertCell();
+        actions.append(edit, button);
+        actions.className = "movementActions";
+    }
+}
+
+function svgElement(name,attrs) {
+    const node = document.createElementNS("http://www.w3.org/2000/svg",name);
+    for(const [key,value] of Object.entries(attrs))
+        node.setAttribute(key,value);
+    return node;
+}
+
+function chart(days) {
+    const svg = $("chart");
+    svg.replaceChildren();
+    const min = Math.min(0,...days.map(d=>d.balance));
+    const max = Math.max(100,...days.map(d=>d.balance));
+    const x = i => 45 + i * 570 / Math.max(1,days.length-1);
+    const y = v => 20 + 160 * (max-v)/(max-min);
+    svg.append(svgElement("line",{
+        x1:45,x2:615,y1:y(0),y2:y(0),
+        stroke:"#b42318","stroke-dasharray":"5 5"
+    }));
+    svg.append(svgElement("polyline",{
+        points:days.map((d,i)=>x(i)+","+y(d.balance)).join(" "),
+        fill:"none",stroke:"#17665e","stroke-width":3
+    }));
+    days.forEach((d,i)=>{
+        const dot = svgElement("circle",{
+            cx:x(i),cy:y(d.balance),r:3,
+            fill:d.balance<0?"#b42318":"#17665e"
+        });
+        const title = svgElement("title",{});
+        title.textContent = dateLabel(d.date)+": "+money(d.balance);
+        dot.append(title);
+        svg.append(dot);
+    });
+    for(const i of new Set([0,Math.floor(days.length/2),days.length-1])){
+        const label = svgElement("text",{
+            x:x(i),y:210,"text-anchor":"middle",
+            "font-size":13,fill:"#64748b"
+        });
+        label.textContent = dateLabel(days[i].date).slice(0,5);
+        svg.append(label);
+    }
+}
+
+function calculate(strict = false) {
+    requireWorkspaceReady();
+    renderOpeningBalance(strict);
+    try {
+        const current = forecast(readData());
+        const r = totalView
+            ? forecastAccounts(captureAccounts())
+            : current;
+
+        $("totalNotice").textContent = totalView
+            ? "Disponibilità complessiva di tutti i conti"
+            : "Previsione: " + accounts[selectedAccount].name;
+
+        if(totalView && r.accountDeficits.length){
+            $("totalNotice").textContent +=
+                " — Attenzione: " +
+                r.accountDeficits.map(a=>
+                    a.name + " in deficit dal " + dateLabel(a.date)
+                ).join("; ");
+        }
+        lastResult = r;
+        const daily = appliedAvailability.daily;
+        $("budgetSlider").disabled = totalView;
+        $("budgetSlider").max = budgetSliderMaximum(daily,current.sustainableDaily);
+        $("budgetSlider").value = daily;
+        $("budgetSlider").setAttribute("aria-valuetext",money(daily));
+        $("final").textContent = money(r.final);
+        $("final").className = r.final<0?"bad":"good";
+        $("minimum").textContent = money(r.minimum);
+        $("minimum").className = r.minimum<0?"bad":"good";
+        $("minimumDate").textContent = dateLabel(r.minimumDate);
+        $("sustainable").textContent =
+            totalView ? "Per singolo conto" :
+            r.baselineFeasible ? money(r.sustainableDaily)+"/gg" : "Non disponibile";
+        $("required").textContent = money(r.requiredLiquidity);
+        $("message").textContent = r.firstDeficit
+            ? "Attenzione: soldi insufficienti dal "+dateLabel(r.firstDeficit)+"."
+            : "Puoi affrontare tutte le spese previste nello scenario.";
+        $("message").className = "notice "+(r.firstDeficit?"bad":"good");
+        $("useBudget").disabled = totalView || !r.baselineFeasible;
+        $("calendar").replaceChildren();
+        for(const day of r.days){
+            const row = $("calendar").insertRow();
+            const date = new Date(day.date);
+            const weekday = new Intl.DateTimeFormat("it-IT", {
+                weekday:"long",
+                timeZone:"UTC"
+            }).format(date).replace(/^./, c => c.toUpperCase());
+
+            const isToday = day.date === iso(new Date());
+            const isWeekend = [0,6].includes(date.getUTCDay());
+
+            row.classList.toggle("calendarToday", isToday);
+            row.classList.toggle("calendarWeekend", isWeekend);
+
+            const weekdayCell = cell(row,weekday,"calendarWeekday");
+            cell(row,dateLabel(day.date),"calendarDate");
+
+            if(isToday){
+                const badge = document.createElement("span");
+                badge.className = "todayBadge";
+                badge.textContent = "OGGI";
+                weekdayCell.append(badge);
+                row.setAttribute("aria-current","date");
+            }
+            cell(row,money(day.balance),"right "+(day.balance<0?"bad":"good"));
+        }
+        chart(r.days);
+        renderDailyDetails();
+    } catch(error) {
+        if(strict) throw error;
+        lastResult = null;
+        $("dailyDetails").hidden = true;
+        $("budgetSlider").disabled = true;
+        for(const id of ["final","minimum","sustainable","required"])
+            $(id).textContent = "—";
+        $("minimumDate").textContent = "";
+        $("calendar").replaceChildren();
+        $("chart").replaceChildren();
+        $("useBudget").disabled = true;
+        $("message").textContent = error.message;
+        $("message").className = "notice bad";
+    }
+}
+
+for(const id of availabilityFields)
+    $(id).addEventListener("input", () => { if(mutationAllowed()) refreshAvailabilityStatus(); });
+
+$("movementForm").onsubmit = e => {
+    e.preventDefault();
+    if(!mutationAllowed()) return;
+    try {
+        requireWorkspaceReady();
+        const amount = parseMoney($("eventAmount").value);
+        if(amount<=0) throw new Error("Inserisci un importo positivo.");
+        const event = {
+            date:$("eventDate").value,
+            label:editingIndex === null
+                ? $("eventLabel").value.trim() : $("eventLabel").value,
+            amount:$("eventType").value==="expense"?-amount:amount
+        };
+        const next = events.slice();
+
+        if(editingIndex === null)
+            next.push(event);
+        else
+            next[editingIndex] = event;
+
+        forecast({...readData(),events:next});
+        events = next;
+        cancelEdit();
+        renderEvents();
+        calculate();
+    } catch(error){alert(error.message);}
+};
+
+$("useBudget").onclick = () => {
+    if(!mutationAllowed()) return;
+    if(!totalView && lastResult && lastResult.baselineFeasible){
+        setBudget(lastResult.sustainableDaily);
+    }
+};
+
+function status(message){
+    $("storageStatus").textContent = message;
+}
+
+$("save").onclick = () => {
+    if(!mutationAllowed()) return;
+    if(!CAPABILITIES.plaintextStorage) { status(WEB_MEMORY_NOTICE); return; }
+    const operation = beginDocumentOperation("Operazione documento in corso…");
+    if(!operation) return;
+    try {
+        const data = readWorkspace();
+        localStorage.setItem(KEY,serializeDocument(data));
+        status("Dati salvati sul computer.");
+    } catch{
+        status("Salvataggio non riuscito. Usa Esporta JSON.");
+    } finally { finishDocumentOperation(operation); }
+};
+
+$("restore").onclick = () => {
+    if(!mutationAllowed()) return;
+    if(!CAPABILITIES.plaintextStorage) { status(WEB_MEMORY_NOTICE); return; }
+    const operation = beginDocumentOperation("Operazione documento in corso…");
+    if(!operation) return;
+    try {
+        const text = localStorage.getItem(KEY);
+        if(!text){status("Nessun dato salvato.");return;}
+        const prepared = prepareDocument(parseDocument(text, {textLimit:null}));
+        if(confirm("Vuoi abbandonare le modifiche non salvate?")){
+            commitPreparedDocument(prepared, operation);
+            status("Dati salvati ripristinati.");
+        }
+    } catch(error){
+        status(documentFailureText(error,
+            "Ripristino non riuscito: archivio non valido o non disponibile."));
+    } finally { finishDocumentOperation(operation); }
+};
+
+$("download").onclick = () => {
+    if(!mutationAllowed()) return;
+    if(!CAPABILITIES.plaintextExport) { status("Download in chiaro non disponibile. Usa Salva cifrato."); return; }
+    const operation = beginDocumentOperation("Operazione documento in corso…");
+    if(!operation) return;
+    try {
+        const data = readWorkspace();
+        downloadDocument(serializeDocument(data), "application/json", "CashFlow-"+iso(new Date())+".json", operation);
+        if(!operation.downloadCleanupFailed)
+            status("Copia JSON preparata.");
+    } catch {
+        status("Esportazione JSON non riuscita. Verifica il workspace e la disponibilità.");
+    } finally { finishDocumentOperation(operation); }
+};
+
+
+function parseCSVRows(text, separator) {
+    const rows = [];
+    let row = [], field = "", quoted = false, closed = false;
+
+    for(let i=0; i<text.length; i++){
+        const c = text[i];
+
+        if(quoted){
+            if(c === '"'){
+                if(text[i+1] === '"'){
+                    field += '"';
+                    i++;
+                } else {
+                    quoted = false;
+                    closed = true;
+                }
+            } else field += c;
+        } else if(c === separator){
+            row.push(field);
+            field = "";
+            closed = false;
+        } else if(c === "\n" || c === "\r"){
+            if(c === "\r" && text[i+1] === "\n") i++;
+            row.push(field);
+            if(row.some(v=>v.trim())) rows.push(row);
+            row = [];
+            field = "";
+            closed = false;
+        } else if(c === '"' && field === "" && !closed){
+            quoted = true;
+        } else {
+            if(closed || c === '"')
+                throw new Error("CSV non valido");
+            field += c;
+        }
+    }
+
+    if(quoted) throw new Error("Virgolette CSV non chiuse");
+
+    row.push(field);
+    if(row.some(v=>v.trim())) rows.push(row);
+
+    return rows;
+}
+
+function csvDate(value){
+    const text = value.trim();
+    const match = text.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+    const date = match
+        ? match[3]+"-"+match[2].padStart(2,"0")+"-"+match[1].padStart(2,"0")
+        : text;
+    dateValue(date);
+    return date;
+}
+
+
+function normalizeHeader(value){
+    return value.normalize("NFD")
+        .replace(/[\u0300-\u036f]/g,"")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g," ")
+        .trim();
+}
+
+function smartMoney(value){
+    let text = value.trim()
+        .replace(/[−–]/g,"-")
+        .replace(/EUR/gi,"")
+        .replace(/€|\s/g,"")
+        .replace(/^\+/,"");
+
+    if(!text)
+        throw new Error("Importo mancante");
+
+    if(/^-?\d{1,3}(\.\d{3})+,\d{1,2}$/.test(text))
+        text = text.replace(/\./g,"");
+    else if(/^-?\d{1,3}(,\d{3})+\.\d{1,2}$/.test(text))
+        text = text.replace(/,/g,"");
+
+    return parseMoney(text);
+}
+
+function smartDate(value){
+    let text = value.trim();
+
+    const match = text.match(
+        /^(\d{1,2})[./-](\d{1,2})[./-](\d{4})$/
+    );
+
+    if(match)
+        text = match[3]+"-"+
+            match[2].padStart(2,"0")+"-"+
+            match[1].padStart(2,"0");
+
+    dateValue(text);
+    return text;
+}
+
+function readSmartTable(text){
+    text = text.replace(/^\uFEFF/,"").trim();
+
+    const fenced = text.match(
+        /^```[a-z]*\s*\n([\s\S]*?)\n```$/i
+    );
+
+    if(fenced) text = fenced[1].trim();
+
+    const lines = text.split(/\r?\n/)
+        .filter(line => line.trim());
+
+    if(lines.length >= 2 &&
+       lines[0].includes("|") &&
+       /^[\s|:-]+$/.test(lines[1]) &&
+       lines[1].includes("-")){
+
+        const rows = lines.filter((_,i)=>i!==1)
+            .map(line => line.trim()
+                .replace(/^\|/,"")
+                .replace(/\|$/,"")
+                .split("|")
+                .map(v=>v.trim()));
+
+        return {format:"Markdown",rows};
+    }
+
+    const candidates = [];
+
+    for(const [separator,format] of [
+        ["\t","TSV"],
+        [";","CSV (;)"],
+        [",","CSV (,)"]
+    ]){
+        try {
+            const rows = parseCSVRows(text,separator);
+
+            if(rows.length &&
+               rows[0].length >= 3 &&
+               rows.every(row=>row.length===rows[0].length))
+                candidates.push({format,rows});
+        } catch(error){}
+    }
+
+    if(!candidates.length)
+        throw new Error(
+            "Tabella non riconosciuta. Copia anche le intestazioni."
+        );
+
+    candidates.sort(
+        (a,b)=>b.rows[0].length-a.rows[0].length
+    );
+
+    return candidates[0];
+}
+
+function detectSmartColumns(headers){
+    const normalized = headers.map(normalizeHeader);
+
+    const aliases = {
+        date:[
+            "data","date","scadenza","data movimento",
+            "data operazione","data pagamento"
+        ],
+        label:[
+            "descrizione","description","label","attivita",
+            "causale","movimento","operazione","voce"
+        ],
+        amount:[
+            "importo","amount","importo eur","importo euro",
+            "valore","somma"
+        ],
+        state:[
+            "stato","status","note"
+        ]
+    };
+
+    return Object.fromEntries(
+        Object.entries(aliases).map(([key,names])=>[
+            key,normalized.findIndex(v=>names.includes(v))
+        ])
+    );
+}
+
+function parseSmartMovements(rows,columns){
+    const required = [
+        columns.date,columns.label,columns.amount
+    ];
+
+    if(required.some(i=>i<0 || i>=rows[0].length) ||
+       new Set(required).size!==3)
+        throw new Error(
+            "Associare Data, Descrizione e Importo."
+        );
+
+    const events = [];
+    let skipped = 0;
+
+    for(let i=1;i<rows.length;i++){
+        const row = rows[i];
+
+        if(row.length!==rows[0].length)
+            throw new Error("Riga "+(i+1)+": colonne non valide");
+
+        if(!row[columns.amount].trim()){
+            skipped++;
+            continue;
+        }
+
+        try {
+            let label = row[columns.label].trim();
+
+            if(!label)
+                throw new Error("Descrizione mancante");
+
+            if(columns.state>=0 &&
+               !required.includes(columns.state) &&
+               row[columns.state]?.trim())
+                label += " - "+row[columns.state].trim();
+
+            events.push({
+                date:smartDate(row[columns.date]),
+                label,
+                amount:smartMoney(row[columns.amount])
+            });
+
+        } catch(error){
+            throw new Error(
+                "Riga "+(i+1)+": movimento non valido."
+            );
+        }
+    }
+
+    return {events,skipped};
+}
+
+function parseCSV(text){
+    const table = readSmartTable(text);
+    const columns = detectSmartColumns(table.rows[0]);
+
+    return parseSmartMovements(
+        table.rows,columns
+    ).events;
+}
+
+function csvField(value){
+    return '"'+String(value).replace(/"/g,'""')+'"';
+}
+
+function csvSafeLabel(value){
+    return /^[\s]*[=+\-@]|^[\t\r\n]/.test(value)
+        ? "'"+value
+        : value;
+}
+
+function exportCSV(data){
+    forecast(data);
+
+    return "\uFEFF"+[
+        "Data;Descrizione;Importo",
+        ...data.events.map(e=>[
+            csvField(dateLabel(e.date)),
+            csvField(csvSafeLabel(e.label)),
+            csvField(euroInput(e.amount))
+        ].join(";"))
+    ].join("\r\n");
+}
+
+$("downloadCSV").onclick = () => {
+    if(!mutationAllowed()) return;
+    if(!CAPABILITIES.plaintextExport) { status("Download in chiaro non disponibile. Usa Salva cifrato."); return; }
+    const operation = beginDocumentOperation("Operazione documento in corso…");
+    if(!operation) return;
+    try {
+        requireAppliedAvailability();
+        const data = readData();
+        downloadDocument(exportCSV(data), "text/csv;charset=utf-8", "CashFlow-"+iso(new Date())+".csv", operation);
+        if(!operation.downloadCleanupFailed)
+            status("Movimenti del conto selezionato esportati.");
+    } catch {
+        status("Esportazione CSV non riuscita. Verifica il conto e la disponibilità.");
+    } finally { finishDocumentOperation(operation); }
+};
+
+$("upload").onclick = () => chooseDocumentFile(false);
+
+
+
+
+let smartImportSession = null;
+
+const smartFields = {
+    date:"smartDateColumn",
+    label:"smartLabelColumn",
+    amount:"smartAmountColumn",
+    state:"smartStateColumn"
+};
+
+function smartSelectedColumns(){
+    return Object.fromEntries(
+        Object.entries(smartFields).map(([key,id]) =>
+            [key, Number($(id).value)]
+        )
+    );
+}
+
+function refreshSmartPreview(operation = null){
+    if(workspaceBlocked || activeDocumentOperation !== operation || operation?.cancelled) return;
+    const preview = $("smartImportPreview");
+    const summary = $("smartImportSummary");
+    const confirmButton = $("smartImportConfirm");
+
+    preview.replaceChildren();
+    confirmButton.disabled = true;
+
+    if(!smartImportSession) return;
+
+    smartImportSession.events = null;
+
+    try {
+        const {events: imported, skipped} =
+            parseSmartMovements(
+                smartImportSession.table.rows,
+                smartSelectedColumns()
+            );
+
+        if(!imported.length)
+            throw documentFailure("Nessun movimento finanziario riconosciuto.");
+
+        const current = readData();
+
+        captureAccounts({
+            ...current,
+            events:[...events,...imported]
+        });
+
+        const net = imported.reduce(
+            (sum,e) => sum + exactCents(e.amount),0n
+        );
+
+        const outside = imported.filter(e =>
+            e.date < current.start ||
+            e.date > current.end
+        ).length;
+
+        for(const e of imported.slice(0,100)){
+            const row = preview.insertRow();
+
+            cell(row,dateLabel(e.date));
+            cell(row,e.label);
+            cell(
+                row,money(e.amount),
+                "right "+(e.amount<0?"bad":"good")
+            );
+        }
+
+        summary.textContent =
+            imported.length + " movimenti riconosciuti" +
+            " · " + skipped + " righe senza importo escluse" +
+            " · Totale netto: " + money(net) +
+            (outside
+                ? " · " + outside + " fuori periodo (conservati)"
+                : "") +
+            (imported.length>100
+                ? " · Anteprima limitata ai primi 100"
+                : "");
+
+        summary.className = "notice good";
+        smartImportSession.events = imported;
+        confirmButton.disabled = false;
+
+    } catch(error){
+        summary.textContent = documentFailureText(error,
+            "Importazione non valida: verifica i dati e i limiti aritmetici.");
+        summary.className = "notice bad";
+    }
+}
+
+function openSmartImport(text, operation){
+    const table = readSmartTable(text);
+    const headers = table.rows[0];
+    const detected = detectSmartColumns(headers);
+
+    smartImportSession = {
+        table,
+        account:selectedAccount,
+        events:null
+    };
+
+    for(const [key,id] of Object.entries(smartFields)){
+        const select = $(id);
+
+        select.replaceChildren(
+            new Option(
+                key==="state" ? "Nessuna" : "Seleziona colonna",
+                "-1"
+            )
+        );
+
+        headers.forEach((header,index)=>{
+            select.append(
+                new Option(
+                    header || "Colonna "+(index+1),
+                    String(index)
+                )
+            );
+        });
+
+        select.value = String(detected[key] ?? -1);
+    }
+
+    $("smartImportSource").textContent =
+        "Formato: "+table.format+
+        " · Conto: "+accounts[selectedAccount].name;
+
+    refreshSmartPreview(operation);
+    $("smartImportDialog").showModal();
+}
+
+for(const id of Object.values(smartFields))
+    $(id).onchange = () => refreshSmartPreview();
+
+$("smartImportConfirm").onclick = () => {
+    const operation = beginDocumentOperation("Importazione movimenti in corso…");
+    if(!operation) return;
+    try {
+        requireAppliedAvailability();
+
+        if(!smartImportSession ||
+           smartImportSession.account !== selectedAccount)
+            throw documentFailure("Conto di destinazione cambiato.");
+
+        refreshSmartPreview(operation);
+
+        const imported = smartImportSession.events;
+
+        if(!imported || !imported.length)
+            throw documentFailure("Importazione non valida.");
+
+        const next = [...events,...imported];
+
+        captureAccounts({...readData(),events:next});
+
+        commitWorkspaceChange(operation, () => {
+            cancelEdit();
+            events = next;
+
+            renderEvents(true);
+            calculate(true);
+
+            $("smartImportDialog").close();
+
+            status(
+                imported.length+
+                " movimenti importati. " + (CAPABILITIES.plaintextStorage
+                    ? "Premi Salva per conservarli." : WEB_MEMORY_NOTICE)
+            );
+        },
+        "Importazione non riuscita; workspace precedente ripristinato.",
+        "Importazione non riuscita. Modello precedente conservato; ripristino dell'interfaccia non riuscito. Operazioni bloccate: ricarica la pagina.");
+
+    } catch(error){
+        $("smartImportSummary").textContent = documentFailureText(error,
+            "Importazione non riuscita: verifica i dati e la disponibilità.");
+        $("smartImportSummary").className = "notice bad";
+    }
+    finally { finishDocumentOperation(operation); }
+};
+
+$("smartImportCancel").onclick = () => {
+    if(mutationAllowed()) $("smartImportDialog").close();
+};
+
+$("smartImportDialog").onclose = () => {
+    if(!$("smartImportDialog").open) smartImportSession = null;
+};
+
+function importText(rawText){
+    requireWorkspaceReady();
+    const operation = beginDocumentOperation("Importazione in corso…");
+    if(!operation) throw new Error("Operazione documento non disponibile.");
+    try { importAcquiredText(rawText, operation); }
+    finally { finishDocumentOperation(operation); }
+}
+
+function importAcquiredText(rawText, operation){
+    requireOperationOwner(operation);
+    requireAppliedAvailability();
+
+    if(rawText.length > IMPORT_TEXT_LIMIT_CODE_UNITS)
+        throw documentFailure("Dati troppo grandi.");
+
+    let text = rawText.replace(/^\uFEFF/,"").trim();
+
+    const fenced = text.match(
+        /^```[a-z]*[ \t]*\r?\n([\s\S]*?)\r?\n```$/i
+    );
+
+    if(fenced)
+        text = fenced[1].trim();
+
+    if(!text)
+        throw documentFailure("Nessun dato da importare.");
+
+    if(/^[{\[]/.test(text)){
+        const prepared = prepareDocument(parseDocument(text));
+
+        if(confirm("Vuoi sostituire tutti i dati visualizzati?")){
+            commitPreparedDocument(prepared, operation);
+            status("JSON importato. " + (CAPABILITIES.plaintextStorage
+                ? "Premi Salva per conservarlo." : WEB_MEMORY_NOTICE));
+        }
+    } else {
+        openSmartImport(text, operation);
+    }
+}
+
+$("file").onchange = async () => {
+    const operation = activeDocumentOperation ?? beginDocumentOperation("Lettura del file…");
+    if(!operation || operation.running || operation.encrypted === true) return;
+    operation.waitingPicker = false;
+    if(operation.cancelled) { finishDocumentOperation(operation); return; }
+    operation.running = true;
+    try {
+        requireOperationOwner(operation);
+        const file = $("file").files[0];
+        if(!file) { cancelDocumentOperation(); return; }
+        if(file.size > IMPORT_FILE_LIMIT_BYTES)
+            throw documentFailure("File troppo grande.");
+        const text = await file.text();
+        requireOperationOwner(operation);
+        importAcquiredText(text, operation);
+        operationMessage(operation, "File elaborato.");
+    } catch(error){
+        if(activeDocumentOperation === operation && !operation.cancelled) {
+            const message = "Importazione non riuscita: " +
+                documentFailureText(error, "lettura del file o dati non validi.");
+            operationMessage(operation, message);
+            status(message);
+            alert(message);
+        }
+    } finally { finishDocumentOperation(operation); }
+};
+
+document.addEventListener("paste", event => {
+    if(!mutationAllowed()) return;
+    const target = event.target;
+
+    if(target instanceof Element &&
+       (target.closest("input,textarea,select") ||
+        target.isContentEditable))
+        return;
+
+    try {
+        const text = event.clipboardData?.getData("text/plain");
+        if(!text?.trim()) return;
+
+        event.preventDefault();
+        importText(text);
+    } catch(error){
+        const message = "Importazione non riuscita: " +
+            documentFailureText(error, "lettura della clipboard o dati non validi.");
+        status(message);
+        alert(message);
+    }
+});
+
+
+for(const type of ["click","input","change","submit","pointerdown","pointermove","pointerup","paste"])
+    document.addEventListener(type, event => {
+        if(!workspaceBlocked) return;
+        event.preventDefault();
+        event.stopImmediatePropagation();
+    }, true);
+
+loadWorkspace({
+    version:1,
+    start:iso(today),
+    end:iso(new Date(today.getFullYear(),today.getMonth()+1,0)),
+    initial:0,daily:0,events:[]
+});
+
+if(CAPABILITIES.plaintextStorage) {
+    try {
+        const saved = localStorage.getItem(KEY);
+        if(saved){
+            loadWorkspace(parseDocument(saved, {textLimit:null}));
+            status("Dati salvati caricati.");
+        } else {
+            status("Inserisci i tuoi dati per cominciare.");
+        }
+    } catch(error){
+        status("Archivio locale non disponibile o non valido. Usa i file JSON.");
+    }
+} else {
+    status(WEB_MEMORY_NOTICE);
+}
+</script>
+</body>
+</html>

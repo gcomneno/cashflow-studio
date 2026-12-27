@@ -1,0 +1,15 @@
+Audit date: 2026-12-27
+Source: R3-E-final-audit-20261227-193403.log
+Source SHA256: 9e57451ba3af3fa105628b14a21127034407cd2a10c0487b58b3c101674c29d5
+Method: extraction of the last complete public audit report.
+Full original transcript retained in protected workspace.
+
+Publication preparation: 2026-12-27
+Editorial sanitization only: absolute private paths replaced with repository-relative references or private-evidence notices.
+Audit conclusions, limitations, gate labels and results unchanged.
+Byte-identical original evidence retained separately.
+Original evidence SHA256:
+e4f1e24fda8dee26304d14a6bdfafe7df59dd442025a61d84788f2d9e86c6c7b  independent-audit.md
+df215300eeb566ff0edb4b16918f61ca35a7aa94e645126f83c32a0850aa5f30  browser-regression.log
+71f66f138143618740518e228c52f06bc9725bc075a6802215bd4d7910d32983  audit-provenance.txt
+94b7a184e93992101ecf219aad1091eeada58ca9385a7b4ec8aa63672809a654  evidence.sha256

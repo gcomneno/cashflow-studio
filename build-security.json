@@ -1,0 +1,35 @@
+{
+  "editions": [
+    {
+      "artifact": "CashFlow-local.html",
+      "byte_length": 105486,
+      "capabilities": {
+        "edition": "local",
+        "plaintextExport": true,
+        "plaintextStorage": true
+      },
+      "edition": "local",
+      "http_header_csp": "default-src 'none'; script-src 'sha256-gVOtAg0sKAO116pK29RG2HaoUrIHLKoruKLIa7phUuU='; script-src-attr 'none'; style-src 'sha256-GwpeuqGsyncBOEGH5quS8tm1fcLEDCdcSvqjGET4Uxg='; style-src-attr 'none'; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; worker-src 'none'; frame-src 'none'; frame-ancestors 'none';",
+      "meta_csp": "default-src 'none'; script-src 'sha256-gVOtAg0sKAO116pK29RG2HaoUrIHLKoruKLIa7phUuU='; script-src-attr 'none'; style-src 'sha256-GwpeuqGsyncBOEGH5quS8tm1fcLEDCdcSvqjGET4Uxg='; style-src-attr 'none'; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; worker-src 'none'; frame-src 'none';",
+      "script_csp_source": "'sha256-gVOtAg0sKAO116pK29RG2HaoUrIHLKoruKLIa7phUuU='",
+      "sha256": "6bba4c74620ea859daaedf4f934cee41708f1004e2b9e961c45e4a2182cc3358",
+      "stylesheet_csp_source": "'sha256-GwpeuqGsyncBOEGH5quS8tm1fcLEDCdcSvqjGET4Uxg='"
+    },
+    {
+      "artifact": "CashFlow-web.html",
+      "byte_length": 105486,
+      "capabilities": {
+        "edition": "web",
+        "plaintextExport": false,
+        "plaintextStorage": false
+      },
+      "edition": "web",
+      "http_header_csp": "default-src 'none'; script-src 'sha256-LXAX9JPw3TEBFzRxE5w33Dmbx1dcPmO7qcYzcl+UwX4='; script-src-attr 'none'; style-src 'sha256-GwpeuqGsyncBOEGH5quS8tm1fcLEDCdcSvqjGET4Uxg='; style-src-attr 'none'; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; worker-src 'none'; frame-src 'none'; frame-ancestors 'none';",
+      "meta_csp": "default-src 'none'; script-src 'sha256-LXAX9JPw3TEBFzRxE5w33Dmbx1dcPmO7qcYzcl+UwX4='; script-src-attr 'none'; style-src 'sha256-GwpeuqGsyncBOEGH5quS8tm1fcLEDCdcSvqjGET4Uxg='; style-src-attr 'none'; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; worker-src 'none'; frame-src 'none';",
+      "script_csp_source": "'sha256-LXAX9JPw3TEBFzRxE5w33Dmbx1dcPmO7qcYzcl+UwX4='",
+      "sha256": "3c4216fe6f6a2997422fd06d8ab5ec43705e0c5534a8673fb9efbc182c49e08b",
+      "stylesheet_csp_source": "'sha256-GwpeuqGsyncBOEGH5quS8tm1fcLEDCdcSvqjGET4Uxg='"
+    }
+  ],
+  "schema_version": 1
+}

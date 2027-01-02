@@ -4,6 +4,8 @@ Personal & Family Cash Flow Simulator
 
 **Born from real life. Built for real life.**
 
+[![CashFlow Studio 0.4 — KISS Edition](docs/images/cashflow-studio-0.4-cover.png)](https://github.com/gcomneno/cashflow-studio/releases/tag/v0.4.0)
+
 ## Stato
 
 - Fondazione: 2026-12-05
